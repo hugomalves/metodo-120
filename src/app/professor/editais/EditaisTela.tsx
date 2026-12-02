@@ -73,7 +73,7 @@ export function EditaisTela({ editais, id, novo }: { editais: Edital[]; id?: str
               <div className="campo"><label htmlFor="edata">Data da prova</label><input id="edata" name="data_prova" type="date" defaultValue={e?.data_prova ?? ''} /></div>
               <div className="campo">
                 <label htmlFor="ecarr">Carreira (aba Notícias)</label>
-                <select id="ecarr" name="carreira" defaultValue={e?.carreira ?? ''}><option value="">Nenhuma</option><option value="federais">Polícias Federais</option><option value="civis">Polícias Civis e Penais</option><option value="militares">Polícia Militar</option><option value="guardas">Guardas Municipais</option></select>
+                <select id="ecarr" name="carreira" defaultValue={e?.carreira ?? ''}><option value="">Nenhuma</option><option value="federais">Polícias Federais</option><option value="civis">Polícias Civis e Penais</option><option value="militares">Polícia Militar</option><option value="guardas">Guardas Municipais</option><option value="estaduais">Concursos Estaduais</option></select>
               </div>
               <div className="campo">
                 <label htmlFor="esit">Situação</label>

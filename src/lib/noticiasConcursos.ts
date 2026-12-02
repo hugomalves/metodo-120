@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-// As 4 carreiras da aba Notícias. `consultas` são as buscas feitas de 2 em 2 dias.
-export type Carreira = 'federais' | 'civis' | 'militares' | 'guardas';
+// As 5 carreiras da aba Notícias. `consultas` são as buscas feitas de 2 em 2 dias.
+export type Carreira = 'federais' | 'civis' | 'militares' | 'guardas' | 'estaduais';
 export const CARREIRAS: { chave: Carreira; nome: string; curto: string; descricao: string; consultas: string[] }[] = [
   { chave: 'federais', nome: 'Polícias Federais', curto: 'Federais', descricao: 'Polícia Federal, Polícia Rodoviária Federal e Polícia Penal Federal.',
     consultas: ['concurso "Polícia Federal"', 'concurso PRF "Polícia Rodoviária Federal"', 'concurso "Polícia Penal Federal"'] },
@@ -11,6 +11,8 @@ export const CARREIRAS: { chave: Carreira; nome: string; curto: string; descrica
     consultas: ['concurso "Polícia Militar" soldado edital', 'concurso "Polícia Militar" oficiais edital'] },
   { chave: 'guardas', nome: 'Guardas Municipais', curto: 'Guardas', descricao: 'Guardas Civis Municipais de todo o país.',
     consultas: ['concurso "Guarda Municipal" edital', 'concurso "Guarda Civil Municipal" edital'] },
+  { chave: 'estaduais', nome: 'Concursos Estaduais', curto: 'Estaduais', descricao: 'Detran e outros órgãos dos estados.',
+    consultas: ['concurso Detran edital', 'concurso "assistente de trânsito" edital', 'concurso "agente de trânsito" edital'] },
 ];
 export const carreiraDe = (c: string) => CARREIRAS.find((x) => x.chave === c);
 
@@ -50,6 +52,7 @@ const REGRAS: { chave: Carreira; re: RegExp }[] = [
   { chave: 'federais', re: /pol[ií]cia federal|rodovi[aá]ria federal|penal federal|\b(?:PF|PRF|PPF|DEPEN)\b/i },
   { chave: 'guardas', re: /guarda (?:municipal|civil|metropolitana)|\b(?:GCM|GM)\b/i },
   { chave: 'militares', re: new RegExp(`pol[ií]cia militar|\\bPM[ -]?${SIGLA_UF}\\b|\\bPM\\b|\\bsoldado`, 'i') },
+  { chave: 'estaduais', re: /\bdetran\b|tr[aâ]nsito/i },
   { chave: 'civis', re: new RegExp(`pol[ií]cia civil|pol[ií]cia penal|penitenci[aá]ri|\\bPC[ -]?${SIGLA_UF}\\b|\\bPP[ -]?${SIGLA_UF}\\b|delegado|perito|\\bagente de pol`, 'i') },
 ];
 export const classificar = (titulo: string): Carreira | null => REGRAS.find((r) => r.re.test(titulo))?.chave ?? null;
@@ -104,6 +107,7 @@ export function imagemDaNoticia(n: { titulo: string; carreira: string; imagem_pa
   if (n.carreira === 'militares') return '/img/noticias/pm.jpg';
   if (n.carreira === 'civis') return '/img/noticias/pc.jpg';
   if (n.carreira === 'guardas') return '/img/noticias/gm.jpg';
+  if (n.carreira === 'estaduais') return '/img/noticias/estaduais.svg';
   return `/img/noticias/${n.carreira}.svg`;
 }
 

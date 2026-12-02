@@ -6,7 +6,7 @@ import { createClient as createAdmin } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { atualizarNoticias, resumirPendentes } from '@/lib/noticiasConcursos';
 
-const CARREIRAS = ['federais', 'civis', 'militares', 'guardas'];
+const CARREIRAS = ['federais', 'civis', 'militares', 'guardas', 'estaduais'];
 const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
 // só o professor passa daqui (as políticas do banco também exigem)

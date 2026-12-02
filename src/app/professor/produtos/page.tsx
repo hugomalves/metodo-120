@@ -33,7 +33,7 @@ function Form({ p, editais, pdf, cursos = [] }: { p?: P; editais: { id: string; 
         </div>
         <div className="campo">
           <label htmlFor={`pc-${id}`}>Carreira (aba Notícias)</label>
-          <select id={`pc-${id}`} name="carreira" defaultValue={p?.carreira ?? ''}><option value="">Nenhuma</option><option value="federais">Polícias Federais</option><option value="civis">Polícias Civis e Penais</option><option value="militares">Polícia Militar</option><option value="guardas">Guardas Municipais</option></select>
+          <select id={`pc-${id}`} name="carreira" defaultValue={p?.carreira ?? ''}><option value="">Nenhuma</option><option value="federais">Polícias Federais</option><option value="civis">Polícias Civis e Penais</option><option value="militares">Polícia Militar</option><option value="guardas">Guardas Municipais</option><option value="estaduais">Concursos Estaduais</option></select>
         </div>
         <div className="campo"><label htmlFor={`pp-${id}`}>Preço (como aparece)</label><input id={`pp-${id}`} name="preco" defaultValue={p?.preco ?? ''} placeholder="R$ 197 ou 12x de R$ 19,70" /></div>
         <div className="campo"><label htmlFor={`ps-${id}`}>Selo (opcional)</label><input id={`ps-${id}`} name="selo" maxLength={30} defaultValue={p?.selo ?? ''} placeholder="Reta final" /></div>
