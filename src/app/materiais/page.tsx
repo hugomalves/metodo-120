@@ -1,32 +1,56 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Cabecalho } from '@/components/Cabecalho';
+import { CartaoProduto } from '@/components/CartaoProduto';
+import type { Produto } from '@/lib/loja';
 import styles from '../noticias/noticias.module.css';
+import m from './materiais.module.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Materiais grátis', description: 'PDFs gratuitos do Método 120 para você estudar agora.' };
+export const metadata = { title: 'Materiais grátis', description: 'PDFs gratuitos do Método 120 para você estudar agora, separados por concurso.' };
 
 type M = { id: string; titulo: string; descricao: string | null; edital_id: string | null };
 type E = { id: string; slug: string; nome: string };
+type Bloco = { chave: string; nome: string; slug: string | null; materiais: M[]; produtos: Produto[] };
 
 // nome curto da aba: "Detran MA · Assistente de Trânsito" -> "Detran MA"
 const abaCurta = (nome: string) => nome.split('·')[0].trim();
+// página própria de um concurso, quando existe
+const PAGINA_DO_EDITAL: Record<string, string> = { 'detran-ma-assistente-transito': '/detran-ma' };
 
+// Materiais grátis, um concurso embaixo do outro: para cada concurso, primeiro os PDFs grátis e
+// logo abaixo os cursos e materiais à venda daquele concurso. A aba "Todos" mostra todos os concursos;
+// a aba de um concurso mostra só ele.
 export default async function Materiais({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const { aba } = await searchParams;
-  let todos: M[] = []; let logado = false; let editais: E[] = [];
+  let todos: M[] = []; let logado = false; let editais: E[] = []; let produtos: Produto[] = []; let destaque = '';
   try {
     const supabase = await createClient();
-    const [{ data: { user } }, { data }, { data: eds }] = await Promise.all([
+    const [{ data: { user } }, { data }, { data: eds }, { data: ps }, { data: cfg }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('materiais_gratuitos').select('id, titulo, descricao, edital_id').eq('publicado', true).order('ordem').order('criado_em', { ascending: false }),
       supabase.from('editais').select('id, slug, nome').eq('publicado', true).order('nome'),
+      supabase.from('produtos').select('id, slug, nome, tipo, descricao, preco, beneficios, edital_id, destaque, selo, ordem, checkout_url, venda_aberta, imagem_path, gratuito')
+        .eq('venda_aberta', true).not('slug', 'like', 'plano-%').order('ordem').order('nome'),
+      supabase.from('configuracoes').select('valor').eq('chave', 'vitrine_destaque').maybeSingle(),
     ]);
-    logado = !!user; todos = (data ?? []) as M[]; editais = (eds ?? []) as E[];
+    logado = !!user; todos = (data ?? []) as M[]; editais = (eds ?? []) as E[]; produtos = (ps ?? []) as Produto[];
+    destaque = String((cfg as { valor?: { edital?: string } } | null)?.valor?.edital ?? '');
   } catch { /* sem conexão */ }
-  // uma aba por edital publicado (mesmo sem material ainda); "Todos" mostra tudo
+
+  // o concurso em destaque (o da faixa azul) vem primeiro
+  const ordenados = [...editais].sort((a, b) => Number(b.slug === destaque) - Number(a.slug === destaque));
+  const blocos: Bloco[] = ordenados.map((e) => ({
+    chave: e.slug, nome: abaCurta(e.nome), slug: e.slug,
+    materiais: todos.filter((x) => x.edital_id === e.id),
+    produtos: produtos.filter((p) => p.edital_id === e.id).sort((a, b) => Number(b.destaque) - Number(a.destaque) || a.ordem - b.ordem),
+  }));
+  const semConcurso = todos.filter((x) => !x.edital_id || !editais.some((e) => e.id === x.edital_id));
+  if (semConcurso.length) blocos.push({ chave: 'outros', nome: 'Outros materiais', slug: null, materiais: semConcurso, produtos: [] });
+
   const atual = editais.find((e) => e.slug === aba) ?? null;
-  const lista = atual ? todos.filter((m) => m.edital_id === atual.id) : todos;
+  const visiveis = atual ? blocos.filter((b) => b.slug === atual.slug) : blocos;
+
   return (
     <div className={`tema-site ${styles.pagina}`}>
       <Cabecalho />
@@ -34,34 +58,62 @@ export default async function Materiais({ searchParams }: { searchParams: Promis
         <div className={styles.topo}>
           <span className="rotulo">Materiais grátis</span>
           <h1 className="display">Estude agora, sem pagar</h1>
-          <p>PDFs gratuitos do Método 120. {logado ? 'Clique para baixar: o arquivo sai com o seu nome na marca d’água.' : 'Para baixar, crie a sua conta grátis: leva 1 minuto.'}</p>
+          <p>PDFs gratuitos do Método 120, separados por concurso. {logado ? 'Clique para baixar: o arquivo sai com o seu nome na marca d’água.' : 'Para baixar, crie a sua conta grátis: leva 1 minuto.'}</p>
         </div>
+
         {editais.length > 0 && (
-          <nav aria-label="Materiais por concurso" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {[{ slug: '', nome: 'Todos' }, ...editais].map((e) => {
+          <nav aria-label="Materiais por concurso" className={m.abas}>
+            {[{ slug: '', nome: 'Todos' }, ...ordenados].map((e) => {
               const ativa = (atual?.slug ?? '') === e.slug;
               return (
-                <Link key={e.slug || 'todos'} href={e.slug ? `/materiais?aba=${e.slug}` : '/materiais'} aria-current={ativa ? 'page' : undefined}
-                  style={{ padding: '9px 16px', fontFamily: 'var(--font-mono)', fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', textDecoration: 'none',
-                    border: '1px solid', borderColor: ativa ? 'var(--azul, #2f6bff)' : 'rgba(255,255,255,0.18)', background: ativa ? 'var(--azul, #2f6bff)' : 'transparent', color: '#fff' }}>
+                <Link key={e.slug || 'todos'} href={e.slug ? `/materiais?aba=${e.slug}` : '/materiais'} aria-current={ativa ? 'page' : undefined} className={m.aba}>
                   {e.slug ? abaCurta(e.nome) : 'Todos'}
                 </Link>
               );
             })}
           </nav>
         )}
-        {lista.length === 0 && <p className="suave">{atual ? `Os materiais grátis de ${abaCurta(atual.nome)} serão publicados em breve.` : 'Os materiais serão publicados em breve.'}</p>}
-        <div className={styles.grade}>
-          {lista.map((m) => (
-            <article key={m.id} className={`${styles.quadro} ${styles.corte}`} style={{ minHeight: 0 }}>
-              <span className="rotulo">PDF grátis</span>
-              <h2 className="display" style={{ margin: 0, fontSize: 24, color: '#fff' }}>{m.titulo}</h2>
-              {m.descricao && <p className={styles.desc} style={{ fontSize: 15 }}>{m.descricao}</p>}
-              <a href={`/api/gratis/${m.id}`} target={logado ? '_blank' : undefined} rel="noopener" className={styles.preparar}>{logado ? 'Baixar PDF →' : 'Criar conta e baixar →'}</a>
-            </article>
-          ))}
-        </div>
-        <p className="suave" style={{ fontSize: 14 }}>Quer o plano completo? <Link href="/loja">Veja os cursos</Link>.</p>
+
+        {visiveis.map((b) => (
+          <section key={b.chave} className={m.bloco} aria-labelledby={`conc-${b.chave}`}>
+            <h2 id={`conc-${b.chave}`} className={`display ${m.concurso}`}>{b.nome}</h2>
+
+            <div className={m.faixa}><span>Materiais gratuitos</span></div>
+            {b.materiais.length === 0 ? (
+              <p className="suave" style={{ margin: 0 }}>Os materiais grátis de {b.nome} serão publicados em breve.</p>
+            ) : (
+              <ul className={m.lista}>
+                {b.materiais.map((x) => (
+                  <li key={x.id} className={m.item}>
+                    <div>
+                      <span className="rotulo">PDF grátis</span>
+                      <h3 className="display">{x.titulo}</h3>
+                      {x.descricao && <p>{x.descricao}</p>}
+                    </div>
+                    <a href={`/api/gratis/${x.id}`} target={logado ? '_blank' : undefined} rel="noopener" className={m.baixar}>{logado ? 'Baixar PDF →' : 'Criar conta e baixar →'}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {b.slug && (
+              <>
+                <div className={m.faixa}><span>Cursos e materiais para a sua aprovação</span></div>
+                {b.produtos.length === 0 ? (
+                  <p className="suave" style={{ margin: 0 }}>Os cursos e materiais de {b.nome} abrem em breve. <Link href="/loja">Veja a loja</Link>.</p>
+                ) : (
+                  <>
+                    <div className="loja-grade">{b.produtos.map((p) => <CartaoProduto key={p.id} p={p} meu={false} />)}</div>
+                    {PAGINA_DO_EDITAL[b.slug] && <Link href={PAGINA_DO_EDITAL[b.slug]} className={m.baixar}>Ver tudo sobre {b.nome} →</Link>}
+                  </>
+                )}
+              </>
+            )}
+          </section>
+        ))}
+
+        {visiveis.length === 0 && <p className="suave">Os materiais serão publicados em breve.</p>}
+        <p className="suave" style={{ fontSize: 14 }}>Quer o plano completo? <Link href="/loja">Veja todos os cursos</Link>.</p>
       </main>
     </div>
   );

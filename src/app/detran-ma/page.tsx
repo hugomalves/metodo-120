@@ -57,7 +57,7 @@ export default async function DetranMa() {
   const apostila = produtos.find((p) => p.slug === 'apostila-bizurada-detran-ma');
   const total = produtos.reduce((t, p) => t + valor(p.preco), 0);
   const sobreEdital = edital?.situacao === 'aberto'
-    ? { q: 'O edital já saiu?', a: `Sim. O cargo de Assistente de Trânsito está no Edital 02/2026 do Concurso Unificado do Maranhão, com banca ${edital.banca ?? 'FCC'}${edital.data_prova ? ` e prova objetiva em ${dataBr(edital.data_prova)}` : ''}. Confira sempre as datas no edital oficial da banca.` }
+    ? { q: 'O edital já saiu?', a: `Sim. O cargo de Assistente de Trânsito está no Concurso Unificado do Maranhão, com banca ${edital.banca ?? 'FCC'}${edital.data_prova ? ` e prova objetiva em ${dataBr(edital.data_prova)}` : ''}. Confira sempre as datas no edital oficial da banca.` }
     : { q: 'O edital já saiu?', a: 'Ainda não: o concurso está previsto. O conteúdo segue o último edital do cargo e as matérias que costumam cair.' };
   const situacao = edital?.situacao === 'aberto' ? 'Edital aberto' : edital?.situacao === 'encerrado' ? 'Encerrado' : 'Previsto';
   // logado passa pela página do site que explica o pagamento; sem login, vai direto para a Kiwify

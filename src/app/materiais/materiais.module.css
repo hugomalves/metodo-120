@@ -1,0 +1,24 @@
+/* Materiais grátis: um concurso embaixo do outro, com os PDFs grátis e os cursos daquele concurso */
+.abas { display: flex; flex-wrap: wrap; gap: 8px; }
+.aba { padding: 9px 16px; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; }
+.aba:hover { border-color: #2f6bff; }
+.aba[aria-current='page'] { background: #2f6bff; border-color: #2f6bff; }
+
+.bloco { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+.bloco + .bloco { border-top: 1px solid #22262e; padding-top: 36px; }
+.concurso { margin: 0; font-size: clamp(28px, 3.6vw, 40px); color: #fff; }
+
+/* faixa de título: "Materiais gratuitos" e "Cursos e materiais para a sua aprovação" */
+.faixa { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.faixa span { flex: none; padding: 7px 14px; background: #2f6bff; color: #fff; font-family: var(--font-titulo); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.faixa::after { content: ''; flex: 1; height: 1px; background: #2a3040; }
+
+/* PDFs grátis: um embaixo do outro */
+.lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 18px 22px; background: #0f1115; box-shadow: inset 0 0 0 1px #22262e; border-left: 3px solid #2f6bff; }
+.item h3 { margin: 6px 0 0; font-size: clamp(18px, 2vw, 22px); color: #fff; }
+.item p { margin: 6px 0 0; color: #8b93a3; font-size: 14px; max-width: 70ch; }
+.baixar { flex: none; font-family: var(--font-titulo); font-weight: 700; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: #6d9bff; text-decoration: none; }
+.baixar:hover { color: #fff; }
