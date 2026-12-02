@@ -12,6 +12,13 @@ export type Produto = {
 export const urlImagemProduto = (caminho: string | null | undefined) =>
   caminho ? `${SUPABASE_URL}/storage/v1/object/public/vitrine/${caminho}` : null;
 
+// "R$ 27,90 ou 6x de R$ 5,24" -> { principal: 'R$ 27,90', parcelas: 'ou 6x de R$ 5,24' } (o parcelamento aparece menor)
+export function partesPreco(preco: string | null | undefined): { principal: string; parcelas: string | null } {
+  const t = (preco ?? '').trim();
+  const m = t.match(/^(.+?)\s+(ou\s+.+)$/i);
+  return m ? { principal: m[1], parcelas: m[2] } : { principal: t, parcelas: null };
+}
+
 // capas que já vêm com o site (a imagem enviada no painel, se houver, vence estas)
 export const CAPAS_DO_SITE: Record<string, string> = {
   'apostila-bizurada-detran-ma': '/img/detran-ma/capa-apostila.webp',

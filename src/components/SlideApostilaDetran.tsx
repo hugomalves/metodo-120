@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import home from '@/app/home.module.css';
 import s from './slideDetran.module.css';
+import { partesPreco } from '@/lib/loja';
 
 // Slide da vitrine: Apostila Bizurada · Assistente de Trânsito · Detran MA
 // Foto do prédio do Detran MA com o logo e uma capa desenhada da apostila por cima.
@@ -16,7 +17,7 @@ export function SlideApostilaDetran({ preco, beneficios, href }: { preco: string
           <ul className={s.lista}>{beneficios.slice(0, 6).map((b) => <li key={b}>{b}</li>)}</ul>
         )}
         <div className={s.compra}>
-          {preco && <span className={s.preco}><small>Por apenas</small>{preco}</span>}
+          {preco && <span className={s.preco}><small>Por apenas</small>{partesPreco(preco).principal}{partesPreco(preco).parcelas && <em>{partesPreco(preco).parcelas}</em>}</span>}
           <Link href={href} className="btn-claro grande"><span>Quero a apostila</span><i>→</i></Link>
         </div>
       </div>

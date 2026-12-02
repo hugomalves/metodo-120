@@ -6,7 +6,7 @@ import { ColunasCurso } from '@/components/ColunasCurso';
 import { EXPERT } from '@/lib/marca';
 import { diasAte } from '@/lib/datas';
 import { carregarVideosCurso } from '@/lib/videos-curso';
-import type { Produto } from '@/lib/loja';
+import { partesPreco, type Produto } from '@/lib/loja';
 import styles from './curso.module.css';
 import { OfertaRetaFinal } from './OfertaRetaFinal';
 
@@ -138,7 +138,7 @@ export default async function CursoPagina({ params }: { params: Promise<{ slug: 
           </div>
           <div className={styles.compra}>
             <span className={styles.compraRotulo}>{TIPO[p.tipo] ?? 'Curso'}</span>
-            {p.gratuito ? <b className={styles.preco}>Grátis</b> : p.preco ? <b className={styles.preco}>{p.preco}</b> : <b className={styles.preco}>Em breve</b>}
+            {p.gratuito ? <b className={styles.preco}>Grátis</b> : p.preco ? <b className={styles.preco}>{partesPreco(p.preco).principal}{partesPreco(p.preco).parcelas && <small className={styles.parcelas}>{partesPreco(p.preco).parcelas}</small>}</b> : <b className={styles.preco}>Em breve</b>}
             {p.gratuito ? (
               <>
                 <span className={styles.aviso}>Acesso gratuito por tempo limitado: crie a sua conta e tudo deste curso é liberado, com aulas, minissimulados, simulados e o banco de questões.</span>

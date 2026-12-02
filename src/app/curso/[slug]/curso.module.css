@@ -9,6 +9,7 @@
 .compra { flex: 0 1 320px; display: flex; flex-direction: column; gap: 12px; padding: 22px; background: #fff; color: var(--texto); border-radius: 4px; align-self: center; }
 .compraRotulo { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #5B6478; }
 .preco { font-family: var(--font-display); font-size: 34px; color: #071A3D; line-height: 1; }
+.parcelas { display: block; margin-top: 8px; font-family: var(--font-body); font-size: 16px; font-weight: 600; opacity: 0.8; }
 .aviso { font-size: 14.5px; color: #334155; }
 .secao { display: flex; flex-direction: column; gap: 14px; margin-top: 40px; }
 .secao h2 { margin: 0; font-size: clamp(24px, 2.8vw, 32px); color: var(--navy); }

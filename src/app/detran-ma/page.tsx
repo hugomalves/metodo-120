@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Cabecalho } from '@/components/Cabecalho';
-import { CAPAS_DO_SITE } from '@/lib/loja';
+import { CAPAS_DO_SITE, partesPreco } from '@/lib/loja';
 import s from './detran.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +36,6 @@ const nomeCurto = (nome: string) => nome.split('·')[0].replace(/detran[\s-]*ma/
 const PERGUNTAS = [
   { q: 'Como recebo o material?', a: 'Assim que o pagamento é aprovado, o acesso é liberado na sua área do aluno, no site do Método 120. Use o mesmo e-mail da compra para criar a sua conta (ou entrar, se já tiver).' },
   { q: 'O PDF tem marca d’água?', a: 'Sim. O PDF sai com o seu nome, CPF e telefone em todas as páginas. Isso protege o material e o seu acesso.' },
-  { q: 'O edital já saiu?', a: 'Ainda não: o concurso está previsto. O conteúdo segue o último edital do cargo e as matérias que costumam cair. Quando o edital sair, esta página mostra a data da prova.' },
   { q: 'Preciso comprar tudo?', a: 'Não. Cada material é vendido separado. A apostila é a base do estudo; os simulados, o caderno e as questões de História do Maranhão servem para treinar.' },
   { q: 'Como é o pagamento?', a: 'O pagamento é feito pela Kiwify, com cartão, Pix ou boleto.' },
 ];
@@ -57,6 +56,9 @@ export default async function DetranMa() {
 
   const apostila = produtos.find((p) => p.slug === 'apostila-bizurada-detran-ma');
   const total = produtos.reduce((t, p) => t + valor(p.preco), 0);
+  const sobreEdital = edital?.situacao === 'aberto'
+    ? { q: 'O edital já saiu?', a: `Sim. O cargo de Assistente de Trânsito está no Edital 02/2026 do Concurso Unificado do Maranhão, com banca ${edital.banca ?? 'FCC'}${edital.data_prova ? ` e prova objetiva em ${dataBr(edital.data_prova)}` : ''}. Confira sempre as datas no edital oficial da banca.` }
+    : { q: 'O edital já saiu?', a: 'Ainda não: o concurso está previsto. O conteúdo segue o último edital do cargo e as matérias que costumam cair.' };
   const situacao = edital?.situacao === 'aberto' ? 'Edital aberto' : edital?.situacao === 'encerrado' ? 'Encerrado' : 'Previsto';
   // logado passa pela página do site que explica o pagamento; sem login, vai direto para a Kiwify
   const linkCompra = (p: P) => (p.checkout_url ? (logado ? `/comprar/${p.slug}` : p.checkout_url) : `/curso/${p.slug}`);
@@ -88,7 +90,7 @@ export default async function DetranMa() {
               <div className={s.status}>
                 <div><b>{situacao}</b><small>Situação</small></div>
                 <div><b>{edital?.data_prova ? dataBr(edital.data_prova) : 'A definir'}</b><small>Prova</small></div>
-                <div><b>FCC</b><small>Banca do último</small></div>
+                <div><b>{edital?.banca ?? 'FCC'}</b><small>Banca</small></div>
                 <div><b>Médio</b><small>Escolaridade</small></div>
               </div>
             </div>
@@ -114,7 +116,7 @@ export default async function DetranMa() {
                       <span className={s.selo}>{SELO[p.slug] ?? 'Material'}</span>
                       <h3>{nomeCurto(p.nome)}</h3>
                       <ul>{(p.beneficios ?? []).slice(0, 4).map((b) => <li key={b}>{b}</li>)}</ul>
-                      {p.preco && <span className={s.preco}><small>Por apenas</small>{p.preco}</span>}
+                      {p.preco && (() => { const pr = partesPreco(p.preco); return <span className={s.preco}><small>Por apenas</small>{pr.principal}{pr.parcelas && <em>{pr.parcelas}</em>}</span>; })()}
                       <a href={linkCompra(p)} {...(externo(p) ? { target: '_blank', rel: 'noopener' } : {})} className={s.comprar}>Quero este →</a>
                       <Link href={`/curso/${p.slug}`} className={s.detalhes}>Ver tudo o que inclui</Link>
                     </article>
@@ -161,7 +163,7 @@ export default async function DetranMa() {
             <span className={s.rotulo}>//Dúvidas</span>
             <h2 className={s.h2}>Perguntas frequentes</h2>
             <div className={s.faq}>
-              {PERGUNTAS.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
+              {[sobreEdital, ...PERGUNTAS].map((x) => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}
             </div>
             <p className={s.aviso}>
               Material preparatório independente do Método 120. Não tem vínculo com o Departamento Estadual de Trânsito do Maranhão (Detran MA)

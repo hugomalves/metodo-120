@@ -10,6 +10,7 @@
 .compra { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .preco { display: inline-flex; flex-direction: column; line-height: 1; padding: 10px 20px 12px; background: #ffd400; color: #0b2a57; font-family: var(--font-titulo); font-weight: 800; font-size: clamp(28px, 3.2vw, 40px);
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.preco em { margin-top: 6px; font-family: var(--font-body); font-style: normal; font-weight: 700; font-size: 15px; color: #0b2a57; }
 .preco small { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #3b3000; margin-bottom: 5px; }
 
 .painel { position: relative; aspect-ratio: 4 / 5; }

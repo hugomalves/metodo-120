@@ -45,6 +45,7 @@
 .produto li::before { content: '✓'; flex: none; color: #29a8e0; font-weight: 800; }
 .preco { font-family: var(--font-titulo); font-weight: 800; font-size: 32px; color: #ffd400; line-height: 1; }
 .preco small { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: #8fb5d3; }
+.preco em { display: block; margin-top: 6px; font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: 15px; color: #c9d3e3; }
 .comprar { display: block; padding: 13px 14px; text-align: center; background: #29a8e0; color: #04172e; font-family: var(--font-titulo); font-weight: 800; font-size: 15px; text-transform: uppercase; text-decoration: none; }
 .comprar:hover { background: #5cc0ec; }
 .produto[data-principal] .comprar { background: #ffd400; color: #0b2a57; }
