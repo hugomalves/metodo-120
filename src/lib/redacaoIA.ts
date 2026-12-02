@@ -23,7 +23,9 @@ export type PreCorrecao = {
   apontamentos: Apontamento[]; proxima: string;
 };
 
-export const iaConfigurada = () => !!process.env.GROQ_API_KEY && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+export const iaConfigurada = () => !!process.env.GROQ_API_KEY?.trim() && !!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+// quais variáveis faltam na Vercel (só o nome, nunca o valor)
+export const variaveisFaltando = () => (['GROQ_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY'] as const).filter((k) => !process.env[k]?.trim());
 
 // Grade da AOCP para Soldado PM PE (edital 2026), com descrição de níveis escrita para o curso
 export const INSTRUCOES = `Você é um corretor experiente de redações de concursos do Instituto AOCP e corrige a prova de Soldado da Polícia Militar de Pernambuco.

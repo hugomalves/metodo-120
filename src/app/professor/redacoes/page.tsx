@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Caminho, PAINEL_PROFESSOR } from '@/components/Caminho';
 import { iaConfigurada } from '@/lib/redacaoIA';
+import { AvisoIA } from './AvisoIA';
 import { dataBR } from '@/lib/redacao';
 import { FormAcao } from '../FormAcao';
 import { AbasProfRedacao } from './AbasProfRedacao';
@@ -39,7 +40,7 @@ export default async function RedacoesProfessor() {
       <h1 className={`display ${styles.titulo}`}>Redações</h1>
       <AbasProfRedacao ativa="fila" />
       {error && <p className="erro" role="alert">Falta rodar o SQL da redação (0018) no Supabase.</p>}
-      {!iaConfigurada() && <p className="suave" style={{ margin: 0 }}>Pré-correção por IA desligada: cadastre <code>GROQ_API_KEY</code> e <code>SUPABASE_SERVICE_ROLE_KEY</code> na Vercel e faça o Redeploy.</p>}
+      {!iaConfigurada() && <AvisoIA />}
 
       <section className={`cartao ${styles.bloco}`} aria-labelledby="fila" style={{ borderColor: fila.length ? 'var(--ciano)' : undefined }}>
         <h2 id="fila" className="display">Para corrigir ({fila.length})</h2>

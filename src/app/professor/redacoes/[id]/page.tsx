@@ -6,6 +6,7 @@ import { Caminho, PAINEL_PROFESSOR } from '@/components/Caminho';
 import { CRITERIOS, dataBR, estimarLinhas, propostaPorSlug, type Apontamento } from '@/lib/redacao';
 import { TextoMarcado } from '@/app/aluno/redacao/TextoMarcado';
 import { iaConfigurada } from '@/lib/redacaoIA';
+import { AvisoIA } from '../AvisoIA';
 import { FormAcao } from '../../FormAcao';
 import { gerarPreCorrecao } from '../acoes';
 import { FormCorrecao } from './FormCorrecao';
@@ -69,7 +70,7 @@ export default async function CorrigirRedacao({ params }: { params: Promise<{ id
           <section className={`cartao ${styles.bloco}`} aria-labelledby="ia-t">
             <h2 id="ia-t" className="display">Pré-correção da IA{ia?.status === 'pronta' && ia.nota !== null ? ` · ${ia.zerar ? 'sugere zerar' : `${ia.nota}/40`}` : ''}</h2>
             {red.arquivo_path && <p className="suave" style={{ margin: 0 }}>Redação enviada em arquivo: a IA gratuita não lê letra à mão, então corrija olhando o arquivo.</p>}
-            {!red.arquivo_path && !ia && !configurada && <p className="suave" style={{ margin: 0 }}>Desligada. Cadastre <code>GROQ_API_KEY</code> na Vercel e faça o Redeploy.</p>}
+            {!red.arquivo_path && !ia && !configurada && <AvisoIA />}
             {!red.arquivo_path && !ia && configurada && <p className="suave" style={{ margin: 0 }}>Esta redação ainda não passou pela IA.</p>}
             {ia?.status === 'pendente' && <p className="suave" style={{ margin: 0 }}>A IA está corrigindo. Recarregue a página em alguns segundos.</p>}
             {ia?.status === 'erro' && <p className="erro" role="alert" style={{ margin: 0 }}>Não deu certo: {ia.erro}</p>}
