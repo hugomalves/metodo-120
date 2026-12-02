@@ -652,3 +652,18 @@ export async function salvarVideosCurso(_: Resultado, f: FormData): Promise<Resu
   revalidatePath('/professor/videos-curso');
   return { ok: 'Vídeos salvos. Já aparecem na página de cada curso.' };
 }
+
+// ---------- Destaques do site: faixa azul do topo e botão "Oferta" ----------
+export async function salvarDestaques(_: Resultado, f: FormData): Promise<Resultado> {
+  const edital = txt(f, 'edital');
+  const oferta = txt(f, 'oferta');
+  if (edital && !/^[a-z0-9-]{3,60}$/.test(edital)) return { erro: 'Edital inválido.' };
+  if (oferta && !/^\/[a-z0-9/_-]*$/i.test(oferta)) return { erro: 'Oferta inválida.' };
+  const supabase = await createClient();
+  const { error } = await supabase.from('configuracoes').upsert(
+    { chave: 'vitrine_destaque', valor: { ...(edital ? { edital } : {}), ...(oferta ? { oferta } : {}) }, atualizado_em: new Date().toISOString() },
+    { onConflict: 'chave' });
+  if (error) return { erro: 'Não foi possível salvar: ' + error.message };
+  revalidatePath('/', 'layout');
+  return { ok: 'Destaques salvos. A faixa azul e o botão Oferta já mudaram no site.' };
+}

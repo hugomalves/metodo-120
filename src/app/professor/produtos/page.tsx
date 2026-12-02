@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { Caminho, PAINEL_PROFESSOR } from '@/components/Caminho';
-import { salvarProdutoLoja } from '../actions';
+import { salvarProdutoLoja, salvarDestaques } from '../actions';
 import { FormAcao } from '../FormAcao';
 import { CampoImagemProduto } from './CampoImagemProduto';
 import { CampoPdfProduto } from './CampoPdfProduto';
@@ -65,11 +65,15 @@ function Form({ p, editais, pdf, cursos = [] }: { p?: P; editais: { id: string; 
 
 export default async function Produtos() {
   const supabase = await createClient();
-  const [{ data }, { data: eds }, { data: pdfsRaw }] = await Promise.all([
+  const [{ data }, { data: eds }, { data: pdfsRaw }, { data: edsPub }, { data: cfg }] = await Promise.all([
     supabase.from('produtos').select('*').order('ordem').order('nome'),
     supabase.from('editais').select('id, nome').order('nome'),
     supabase.from('produto_pdfs').select('produto_id, nome_arquivo'),
+    supabase.from('editais').select('slug, nome, situacao').eq('publicado', true).order('nome'),
+    supabase.from('configuracoes').select('valor').eq('chave', 'vitrine_destaque').maybeSingle(),
   ]);
+  const destaque = ((cfg as { valor?: { edital?: string; oferta?: string } } | null)?.valor ?? {});
+  const editaisPublicados = (edsPub ?? []) as { slug: string; nome: string; situacao: string }[];
   const pdfs = new Map(((pdfsRaw ?? []) as { produto_id: string; nome_arquivo: string | null }[]).map((x) => [x.produto_id, x.nome_arquivo ?? 'arquivo enviado']));
   const produtos = (data ?? []) as P[];
   const editais = (eds ?? []) as { id: string; nome: string }[];
@@ -82,6 +86,28 @@ export default async function Produtos() {
         Tudo o que é vendido no site. O aluno vê os produtos à venda nas páginas Cursos em PDF, Simulados e Mentoria; o que ele compra abre, o resto aparece com cadeado e leva direto para o link de compra.
         A compra aprovada na Kiwify libera o acesso sozinha (precisa do ID do produto na Kiwify).
       </p>
+      <section className={`cartao ${styles.bloco}`} aria-labelledby="destaques">
+        <h2 id="destaques" className="display">Destaques do site</h2>
+        <p className="suave" style={{ margin: 0 }}>A faixa azul no topo de todas as páginas e o botão <b>Oferta</b> do menu.</p>
+        <FormAcao acao={salvarDestaques} botao="Salvar destaques">
+          <div className="campo">
+            <label htmlFor="dst-edital">Edital da faixa azul</label>
+            <select id="dst-edital" name="edital" defaultValue={destaque.edital ?? ''}>
+              <option value="">Automático (o primeiro edital aberto)</option>
+              {editaisPublicados.map((e) => <option key={e.slug} value={e.slug}>{e.nome} · {e.situacao}</option>)}
+            </select>
+          </div>
+          <div className="campo">
+            <label htmlFor="dst-oferta">Oferta do momento (botão Oferta, Garantir vaga e clique na faixa azul)</label>
+            <select id="dst-oferta" name="oferta" defaultValue={destaque.oferta ?? ''}>
+              <option value="">Automático (o curso marcado como destaque)</option>
+              <option value="/detran-ma">Página do Detran MA (todos os materiais)</option>
+              <option value="/loja">Loja</option>
+              {produtos.filter((x) => x.venda_aberta && !x.slug.startsWith('plano-')).map((x) => <option key={x.id} value={`/curso/${x.slug}`}>{x.nome}</option>)}
+            </select>
+          </div>
+        </FormAcao>
+      </section>
       <section className={`cartao ${styles.bloco}`} style={{ borderColor: 'var(--azul)' }} aria-labelledby="novo">
         <h2 id="novo" className="display">Novo produto</h2>
         <Form editais={editais} cursos={cursos} />

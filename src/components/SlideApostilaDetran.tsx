@@ -20,16 +20,10 @@ export function SlideApostilaDetran({ preco, beneficios, href }: { preco: string
           <Link href={href} className="btn-claro grande"><span>Quero a apostila</span><i>→</i></Link>
         </div>
       </div>
-      <div className={s.painel} aria-hidden="true">
-        <div className={s.foto} />
-        <span className={s.logo}><img src="/img/detran-ma/logo.webp" alt="" width={183} height={125} /></span>
-        <div className={s.capa}>
-          <small>Concurso Detran MA</small>
-          <b>Apostila<br />Bizurada</b>
-          <span className={s.faixa}>Assistente de Trânsito</span>
-          <em>PDF com o seu nome</em>
-        </div>
-      </div>
+      <Link href={href} className={s.painelCapa} aria-label="Ver a Apostila Bizurada do Detran MA">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/img/detran-ma/capa-apostila.webp" alt="Capa da Apostila Bizurada Detran MA · Assistente de Trânsito" width={900} height={985} />
+      </Link>
     </div>
   );
 }

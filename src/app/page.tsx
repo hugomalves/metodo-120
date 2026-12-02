@@ -17,14 +17,14 @@ import styles from './home.module.css';
 export const dynamic = 'force-dynamic';
 
 type Produto = { slug: string; nome: string; tipo: string; venda_aberta: boolean; checkout_url: string | null; preco: string | null; descricao: string | null; beneficios: string[] | null; edital_id: string | null; destaque: boolean; selo: string | null; gratuito?: boolean };
-type Edital = { id: string; nome: string; banca: string | null; situacao: string; data_prova: string | null; edital_disciplinas: { disciplina: string; questoes: number; ordem: number }[] };
+type Edital = { id: string; slug: string; nome: string; banca: string | null; situacao: string; data_prova: string | null; edital_disciplinas: { disciplina: string; questoes: number; ordem: number }[] };
 
 async function carregar(): Promise<{ produtos: Produto[]; editais: Edital[]; noticias: SlideNoticia[]; loja: ProdutoLoja[] }> {
   try {
     const supabase = await createClient();
     const [{ data: p }, { data: e }, { data: n }, { data: l }] = await Promise.all([
       supabase.from('produtos').select('slug, nome, tipo, venda_aberta, checkout_url, preco, descricao, beneficios, edital_id, destaque, selo, gratuito').not('slug', 'like', 'plano-%'),
-      supabase.from('editais').select('id, nome, banca, situacao, data_prova, edital_disciplinas(disciplina, questoes, ordem)').eq('publicado', true).order('data_prova', { nullsFirst: false }),
+      supabase.from('editais').select('id, slug, nome, banca, situacao, data_prova, edital_disciplinas(disciplina, questoes, ordem)').eq('publicado', true).order('data_prova', { nullsFirst: false }),
       supabase.from('noticias').select('id, rotulo, titulo, resumo, link, botao, imagem_path').eq('publicada', true).order('ordem').order('publicada_em', { ascending: false }).limit(8),
       supabase.from('produtos').select('id, slug, nome, tipo, descricao, preco, beneficios, edital_id, destaque, selo, ordem, checkout_url, venda_aberta, imagem_path, gratuito').eq('venda_aberta', true).not('slug', 'like', 'plano-%').in('tipo', ['curso', 'simulados', 'mentoria']).order('ordem').order('nome'),
     ]);
@@ -74,6 +74,10 @@ export default async function Vitrine() {
   const foto = EXPERT.fotoCorpo ?? EXPERT.fotoRosto;
   const detran = loja.find((p) => p.slug === 'apostila-bizurada-detran-ma');
   const slides: SlideTopo[] = [
+    // 0) a oferta do momento: Apostila Bizurada do Detran MA, em primeiro (aparece quando o produto estiver marcado "À venda" no painel)
+    ...(detran ? [{ id: 'detran-ma', rotulo: 'Apostila Detran MA', conteudo: (
+      <SlideApostilaDetran preco={detran.preco} beneficios={detran.beneficios ?? []} href="/detran-ma" />
+    ) }] : []),
     // 1) a principal: a apresentação do expert, como sempre foi
     { id: 'expert', rotulo: 'Plano de 1 ano', conteudo: (
       <div className={styles.heroDentro}>
@@ -100,10 +104,6 @@ export default async function Vitrine() {
         preco={principal.gratuito ? 'GRÁTIS' : principal.preco} beneficios={principal.beneficios ?? []} href={`/curso/${principal.slug}`}
         botao={principal.gratuito ? 'Quero acessar' : 'Garantir minha vaga'} imagem={urlImagemProduto(principal.imagem_path)} />
     ) : <SlideOferta selo="Oferta principal" titulo="Reta Final PM PE" preco={null} beneficios={[]} href="/loja" botao="Ver a loja" imagem={null} /> },
-    // 3) a Apostila Bizurada do Detran MA (aparece quando o produto estiver marcado "À venda" no painel)
-    ...(detran ? [{ id: 'detran-ma', rotulo: 'Apostila Detran MA', conteudo: (
-      <SlideApostilaDetran preco={detran.preco} beneficios={detran.beneficios ?? []} href={`/curso/${detran.slug}`} />
-    ) }] : []),
     ...[1, 2, 3].slice(detran ? 1 : 0).map((k) => ({ id: `breve-${k}`, rotulo: 'Em breve', conteudo: <SlideOferta selo="Em breve" titulo="Nova oferta chegando" preco={null} beneficios={[]} href={null} botao="Em breve" imagem={null} emBreve /> })),
   ];
   const ctaHref = cursoAberto?.checkout_url ?? '/planos';
@@ -255,6 +255,9 @@ export default async function Vitrine() {
                   const dias = e.data_prova ? diasAte(e.data_prova) : null;
                   const discs = [...e.edital_disciplinas].sort((a, b) => a.ordem - b.ordem);
                   const rf = produtos.find((p) => p.destaque && p.venda_aberta && (p.checkout_url || p.gratuito) && p.edital_id === e.id);
+                  // sem Reta Final em destaque: o material à venda desse edital (ex.: Apostila Bizurada do Detran MA), com a página de venda
+                  const material = rf ? null : produtos.find((p) => p.venda_aberta && p.tipo === 'curso' && p.edital_id === e.id) ?? produtos.find((p) => p.venda_aberta && p.edital_id === e.id);
+                  const paginaMaterial = e.slug === 'detran-ma-assistente-transito' ? '/detran-ma' : material ? `/curso/${material.slug}` : null;
                   return (
                     <article key={e.id} className={`cartao ${styles.edital}`}>
                       <div className="linha-flex" style={{ justifyContent: 'space-between', gap: 8 }}>
@@ -273,6 +276,14 @@ export default async function Vitrine() {
                           {rf.descricao && <span>{rf.descricao}</span>}
                           <span className={styles.retaPreco}>{rf.gratuito ? 'Grátis por enquanto' : rf.preco ?? ''}<em>{rf.gratuito ? 'Começar grátis →' : 'Garantir minha vaga →'}</em></span>
                         </a>
+                      )}
+                      {material && paginaMaterial && (
+                        <Link href={paginaMaterial} className={styles.retaFinal}>
+                          <span className={styles.retaSelo}>{material.selo ?? 'Material'}</span>
+                          <b>{material.nome}</b>
+                          {material.descricao && <span>{material.descricao}</span>}
+                          <span className={styles.retaPreco}>{material.preco ?? ''}<em>Ver o material →</em></span>
+                        </Link>
                       )}
                       <Link href="/entrar?modo=criar" className="btn btn-linha" style={{ alignSelf: 'flex-start' }}>Treinar grátis neste edital</Link>
                     </article>

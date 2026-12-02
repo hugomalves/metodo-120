@@ -3,22 +3,27 @@ import { Marca } from '@/components/Marca';
 import { createClient } from '@/lib/supabase/server';
 import { REDES } from '@/lib/marca';
 
-type Edital = { id: string; nome: string; situacao: string; data_prova: string | null };
+type Edital = { id: string; slug: string; nome: string; situacao: string; data_prova: string | null };
+type Destaque = { edital?: string; oferta?: string };
 
-async function dadosDoTopo(): Promise<{ editais: Edital[]; oferta: string; logado: boolean }> {
+// o painel (Produtos e loja > Destaques do site) escolhe o edital da faixa azul e para onde vai o botão "Oferta"
+async function dadosDoTopo(): Promise<{ editais: Edital[]; oferta: string; logado: boolean; destaque: Destaque }> {
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    const [{ data }, { data: prods }] = await Promise.all([
-      supabase.from('editais').select('id, nome, situacao, data_prova').eq('publicado', true).order('data_prova', { nullsFirst: false }),
+    const [{ data }, { data: prods }, { data: cfg }] = await Promise.all([
+      supabase.from('editais').select('id, slug, nome, situacao, data_prova').eq('publicado', true).order('data_prova', { nullsFirst: false }),
       supabase.from('produtos').select('slug, destaque, ordem').eq('venda_aberta', true).eq('tipo', 'curso').not('slug', 'like', 'plano-%').order('ordem'),
+      supabase.from('configuracoes').select('valor').eq('chave', 'vitrine_destaque').maybeSingle(),
     ]);
     const lista = (prods ?? []) as { slug: string; destaque: boolean }[];
-    // a oferta é o curso em destaque à venda (ex.: Reta Final); sem destaque, a loja
-    const destaque = lista.find((p) => p.destaque) ?? null;
-    return { editais: (data ?? []) as Edital[], oferta: destaque ? `/curso/${destaque.slug}` : '/loja', logado: !!user };
+    const destaque = ((cfg as { valor?: Destaque } | null)?.valor ?? {}) as Destaque;
+    // a oferta é a escolhida no painel; sem escolha, o curso em destaque à venda (ex.: Reta Final); sem destaque, a loja
+    const cursoDestaque = lista.find((p) => p.destaque) ?? null;
+    const escolhida = typeof destaque.oferta === 'string' && /^\/[a-z0-9/_-]*$/i.test(destaque.oferta) ? destaque.oferta : null;
+    return { editais: (data ?? []) as Edital[], oferta: escolhida ?? (cursoDestaque ? `/curso/${cursoDestaque.slug}` : '/loja'), logado: !!user, destaque };
   } catch {
-    return { editais: [], oferta: '/loja', logado: false };
+    return { editais: [], oferta: '/loja', logado: false, destaque: {} };
   }
 }
 
@@ -32,8 +37,11 @@ const ICONE: Record<string, string> = {
 // logo · abas (Loja, Editais, Notícias, Planos, Oferta) · Entrar e Garantir vaga.
 // No celular, as abas descem para uma segunda linha que rola para o lado; Entrar e Garantir vaga ficam sempre à vista.
 export async function Cabecalho() {
-  const { editais, oferta, logado } = await dadosDoTopo();
-  const aberto = editais.find((e) => e.situacao === 'aberto');
+  const { editais, oferta, logado, destaque } = await dadosDoTopo();
+  // faixa azul: o edital escolhido no painel; sem escolha, o primeiro edital aberto
+  const faixa = editais.find((e) => e.slug === destaque.edital) ?? editais.find((e) => e.situacao === 'aberto');
+  const faixaRotulo = faixa?.situacao === 'aberto' ? 'Edital aberto:' : faixa?.situacao === 'previsto' ? 'Concurso previsto:' : 'Concurso:';
+  const faixaLink = destaque.edital && faixa?.slug === destaque.edital ? oferta : '/#editais';
   const redes = Object.entries(REDES).filter(([, url]) => url);
   const dataBr = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR');
 
@@ -44,7 +52,7 @@ export async function Cabecalho() {
         <summary>Editais</summary>
         <div className="cab-drop-lista">
           {editais.map((e) => (
-            <Link key={e.id} href="/#editais">{e.nome}<small>{e.situacao === 'aberto' ? 'Edital aberto' : e.situacao === 'previsto' ? 'Previsto' : 'Encerrado'}</small></Link>
+            <Link key={e.id} href={e.slug === 'detran-ma-assistente-transito' ? '/detran-ma' : '/#editais'}>{e.nome}<small>{e.situacao === 'aberto' ? 'Edital aberto' : e.situacao === 'previsto' ? 'Previsto' : 'Encerrado'}</small></Link>
           ))}
           <Link href="/#editais" className="cab-drop-todos">Ver todos os editais</Link>
         </div>
@@ -58,9 +66,9 @@ export async function Cabecalho() {
 
   return (
     <header className="cab">
-      {aberto && (
-        <Link href="/#editais" className="cab-aviso">
-          <b>Edital aberto:</b> {aberto.nome}{aberto.data_prova ? ` · prova em ${dataBr(aberto.data_prova)}` : ''} <span>Treinar agora →</span>
+      {faixa && (
+        <Link href={faixaLink} className="cab-aviso">
+          <b>{faixaRotulo}</b> {faixa.nome}{faixa.data_prova ? ` · prova em ${dataBr(faixa.data_prova)}` : ''} <span>{faixa.situacao === 'aberto' ? 'Treinar agora →' : 'Saia na frente →'}</span>
         </Link>
       )}
       <div className="cab-barra">

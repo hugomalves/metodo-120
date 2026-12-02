@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Cabecalho } from '@/components/Cabecalho';
@@ -15,15 +16,47 @@ const GRUPOS: { tipo: Produto['tipo']; titulo: string; texto: string }[] = [
 ];
 
 // Loja aberta a todos: os produtos à venda, por tipo (o destaque, como a Reta Final, vem primeiro)
+type ProdutoLoja = Produto & { carreira: string | null };
+type EditalLoja = { id: string; slug: string; nome: string };
+
+// páginas próprias de um concurso (todos os materiais juntos)
+const PAGINA_DO_EDITAL: Record<string, string> = { 'detran-ma-assistente-transito': '/detran-ma' };
+
 export default async function Loja() {
-  let produtos: Produto[] = [];
+  let produtos: ProdutoLoja[] = []; let editais: EditalLoja[] = [];
   try {
     const supabase = await createClient();
-    const { data } = await supabase.from('produtos')
-      .select('id, slug, nome, tipo, descricao, preco, beneficios, edital_id, destaque, selo, ordem, checkout_url, venda_aberta, imagem_path, gratuito')
-      .eq('venda_aberta', true).not('slug', 'like', 'plano-%').order('ordem').order('nome');
-    produtos = (data ?? []) as Produto[];
+    const [{ data }, { data: eds }] = await Promise.all([
+      supabase.from('produtos')
+        .select('id, slug, nome, tipo, descricao, preco, beneficios, edital_id, destaque, selo, ordem, checkout_url, venda_aberta, imagem_path, gratuito, carreira')
+        .eq('venda_aberta', true).not('slug', 'like', 'plano-%').order('ordem').order('nome'),
+      supabase.from('editais').select('id, slug, nome').eq('publicado', true),
+    ]);
+    produtos = (data ?? []) as ProdutoLoja[]; editais = (eds ?? []) as EditalLoja[];
   } catch { /* sem conexão: mostra a loja vazia */ }
+
+  // Concursos Estaduais (ex.: Detran MA): os materiais de cada concurso ficam juntos, numa seção própria
+  const estaduais = produtos.filter((p) => p.carreira === 'estaduais');
+  const gerais = produtos.filter((p) => p.carreira !== 'estaduais');
+  const porConcurso = new Map<string, ProdutoLoja[]>();
+  for (const p of estaduais) porConcurso.set(p.edital_id ?? 'sem-edital', [...(porConcurso.get(p.edital_id ?? 'sem-edital') ?? []), p]);
+  const secoesConcurso = Array.from(porConcurso.entries()).map(([id, lista]) => {
+    const e = editais.find((x) => x.id === id);
+    return { id, titulo: e?.nome ?? 'Concursos Estaduais', pagina: e ? PAGINA_DO_EDITAL[e.slug] ?? null : null, lista: lista.sort((a, b) => a.ordem - b.ordem) };
+  });
+  const concursos = secoesConcurso.map((c) => (
+    <section key={c.id} aria-labelledby={`loja-concurso-${c.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <span className="rotulo">Concursos Estaduais</span>
+        <h2 id={`loja-concurso-${c.id}`} className="display" style={{ margin: '4px 0 0', fontSize: 28, color: 'var(--navy)' }}>{c.titulo}</h2>
+        <p className="suave" style={{ margin: '4px 0 0' }}>
+          Apostila, simulados e questões no padrão da banca para você montar o seu kit.
+          {c.pagina && <> <Link href={c.pagina}>Ver tudo sobre este concurso →</Link></>}
+        </p>
+      </div>
+      <div className="loja-grade">{c.lista.map((p) => <CartaoProduto key={p.id} p={p} meu={false} />)}</div>
+    </section>
+  ));
 
   return (
     <div className="tema-site">
@@ -35,17 +68,20 @@ export default async function Loja() {
           <p className="suave" style={{ margin: 0, fontSize: 18 }}>Clique em um produto para ver tudo o que ele inclui. Ainda está decidindo? <Link href="/entrar?modo=criar">Crie a sua conta grátis</Link> e treine com o banco de questões.</p>
         </div>
         {produtos.length === 0 && <p className="suave">Os produtos serão publicados em breve.</p>}
-        {GRUPOS.map((g) => {
-          const lista = produtos.filter((p) => p.tipo === g.tipo).sort((a, b) => Number(b.destaque) - Number(a.destaque) || a.ordem - b.ordem);
-          if (!lista.length) return null;
+        {GRUPOS.map((g, i) => {
+          const lista = gerais.filter((p) => p.tipo === g.tipo).sort((a, b) => Number(b.destaque) - Number(a.destaque) || a.ordem - b.ordem);
+          if (!lista.length) return i === 0 ? concursos : null;
           return (
-            <section key={g.tipo} aria-labelledby={`loja-${g.tipo}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Fragment key={g.tipo}>
+            <section aria-labelledby={`loja-${g.tipo}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
                 <h2 id={`loja-${g.tipo}`} className="display" style={{ margin: 0, fontSize: 28, color: 'var(--navy)' }}>{g.titulo}</h2>
                 <p className="suave" style={{ margin: '4px 0 0' }}>{g.texto}</p>
               </div>
               <div className="loja-grade">{lista.map((p) => <CartaoProduto key={p.id} p={p} meu={false} />)}</div>
             </section>
+            {i === 0 && concursos}
+            </Fragment>
           );
         })}
       </main>

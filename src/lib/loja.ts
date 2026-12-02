@@ -12,6 +12,15 @@ export type Produto = {
 export const urlImagemProduto = (caminho: string | null | undefined) =>
   caminho ? `${SUPABASE_URL}/storage/v1/object/public/vitrine/${caminho}` : null;
 
+// capas que já vêm com o site (a imagem enviada no painel, se houver, vence estas)
+export const CAPAS_DO_SITE: Record<string, string> = {
+  'apostila-bizurada-detran-ma': '/img/detran-ma/capa-apostila.webp',
+  'simulados-detran-ma': '/img/detran-ma/capa-simulados.webp',
+  'caderno-500-questoes-detran-ma': '/img/detran-ma/capa-caderno.webp',
+  'historia-maranhao-detran-ma': '/img/detran-ma/capa-historia.webp',
+};
+export const imagemDoProduto = (p: { slug: string; imagem_path?: string | null }) => urlImagemProduto(p.imagem_path) ?? CAPAS_DO_SITE[p.slug] ?? null;
+
 export async function carregarLoja(supabase: SupabaseClient, alunoId: string) {
   const [{ data: p }, { data: m }] = await Promise.all([
     supabase.from('produtos').select('id, slug, nome, tipo, descricao, preco, beneficios, edital_id, destaque, selo, ordem, checkout_url, venda_aberta, imagem_path, gratuito').order('ordem').order('nome'),

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { urlImagemProduto, type Produto } from '@/lib/loja';
+import { imagemDoProduto, type Produto } from '@/lib/loja';
 
 const TIPO: Record<string, string> = { curso: 'Curso em PDF', simulados: 'Simulados', mentoria: 'Mentoria', banco: 'Banco de questões' };
 
@@ -13,7 +13,7 @@ function textoDaCapa(p: Produto) {
 // O cartão inteiro abre a página do curso (preço e botão de compra ficam lá); no celular a descrição fica sempre visível.
 export function CartaoProduto({ p, meu, acessar }: { p: Produto; meu: boolean; acessar?: string }) {
   const detalhe = meu ? acessar ?? '/aluno' : `/curso/${p.slug}`;
-  const imagem = urlImagemProduto(p.imagem_path);
+  const imagem = imagemDoProduto(p);
   const capa = textoDaCapa(p);
   return (
     <article className="produto" data-destaque={p.destaque ? 'sim' : undefined} data-meu={meu ? 'sim' : undefined}>
