@@ -14,6 +14,25 @@ type Payload = {
   Product?: { product_id?: string };
 };
 
+// Todos os IDs de produto do pedido: o produto principal e os de order bump.
+// A Kiwify pode mandar os extras dentro do mesmo aviso (em listas) ou num aviso separado por produto;
+// os dois casos funcionam, e só são liberados produtos cadastrados no site com esse ID.
+function idsDeProduto(dados: unknown): string[] {
+  const ids: string[] = [];
+  const visitar = (v: unknown, nivel: number) => {
+    if (nivel > 5 || v === null || typeof v !== 'object') return;
+    if (Array.isArray(v)) { v.forEach((x) => visitar(x, nivel + 1)); return; }
+    for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+      if (k === 'product_id' && (typeof x === 'string' || typeof x === 'number') && String(x).trim()) ids.push(String(x).trim());
+      else if (k !== 'Customer') visitar(x, nivel + 1);
+    }
+  };
+  const principal = (dados as Payload)?.Product?.product_id;
+  if (principal) ids.push(String(principal).trim());
+  visitar(dados, 0);
+  return [...new Set(ids)].slice(0, 10);
+}
+
 function assinaturaValida(corpo: string, assinatura: string | null, token: string): boolean {
   if (!assinatura) return false;
   const esperada = createHmac('sha1', token).update(corpo).digest('hex');
@@ -42,7 +61,8 @@ export async function POST(request: NextRequest) {
   const order = String(dados.order_id ?? '');
   const evento = String(dados.webhook_event_type ?? dados.order_status ?? '');
   const email = String(dados.Customer?.email ?? '');
-  const produto = String(dados.Product?.product_id ?? '');
+  const produtos = idsDeProduto(dados);
+  const produto = produtos.join(',');
 
   // o registro de eventos guarda só o necessário (sem CPF, telefone ou endereço); nome, CPF e telefone vão para a tabela
   // dados_comprador, usada apenas na marca d'água do PDF
@@ -52,7 +72,8 @@ export async function POST(request: NextRequest) {
       evento,
       email,
       produto_kiwify: produto,
-      payload: { order_status: dados.order_status ?? null, webhook_event_type: dados.webhook_event_type ?? null },
+      // guarda também os nomes dos campos do aviso (sem os valores), para conferir o formato dos order bumps
+      payload: { order_status: dados.order_status ?? null, webhook_event_type: dados.webhook_event_type ?? null, campos: Object.keys(dados ?? {}) },
       resultado,
     });
 
@@ -66,8 +87,13 @@ export async function POST(request: NextRequest) {
   let resultado = 'ignorado';
 
   if (status === 'paid' || tipo === 'order_approved' || tipo === 'compra_aprovada') {
-    const { data, error } = await admin.rpc('kiwify_compra_aprovada', { p_email: email, p_produto_kiwify: produto, p_order: order });
-    resultado = error ? `erro: ${error.message}` : String(data);
+    // libera cada produto do pedido (principal + order bumps)
+    const partes: string[] = [];
+    for (const id of produtos) {
+      const { data, error } = await admin.rpc('kiwify_compra_aprovada', { p_email: email, p_produto_kiwify: id, p_order: order });
+      partes.push(`${id}: ${error ? `erro: ${error.message}` : String(data)}`);
+    }
+    resultado = partes.length ? partes.join(' | ') : 'sem produto no aviso';
     // dados de quem comprou, para a marca d'água do PDF
     const c = dados.Customer ?? {};
     const nome = String(c.full_name ?? `${c.first_name ?? ''} ${c.last_name ?? ''}`).trim();
