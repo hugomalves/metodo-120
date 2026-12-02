@@ -27,6 +27,14 @@ const IMAGENS: Record<string, { hero?: string; faixa?: string; chamada?: string;
 
 // Produto da Apostila Bizurada PM PE: página com a oferta dos 30 dias (capa, escudo, plano dia a dia)
 const SLUG_APOSTILA = 'apostila-bizurada-pmpe';
+// Fotos e textos de produtos sem edital cadastrado (ex.: a apostila do Detran MA)
+const POR_SLUG: Record<string, { hero?: string; faixa?: string; chamada?: string; texto?: string }> = {
+  'apostila-bizurada-detran-ma': {
+    hero: '/img/detran-ma/predio.webp', faixa: '/img/detran-ma/fachada.webp',
+    chamada: 'Sua vaga no Detran MA começa aqui.',
+    texto: 'Apostila esquematizada e grifada, edital verticalizado e questões da FCC ou autorais no padrão da banca, com QR Code para as listas na plataforma.',
+  },
+};
 const TEXTO_APOSTILA = { chamada: 'Gabarite a prova da PMPE aqui.', texto: '366 páginas em 30 dias, cerca de 12 por dia, e 500 questões no estilo da AOCP. Comece hoje e feche o edital antes da prova.' };
 
 type Edital = {
@@ -74,7 +82,7 @@ export default async function CursoPagina({ params }: { params: Promise<{ slug: 
   ]);
   const ed = (edRes.data ?? null) as Edital | null;
   const baseImg: { hero?: string; faixa?: string; chamada?: string; texto?: string } = (ed && IMAGENS[ed.slug]) || {};
-  const img = p.slug === SLUG_APOSTILA ? { ...baseImg, ...TEXTO_APOSTILA } : baseImg;
+  const img = p.slug === SLUG_APOSTILA ? { ...baseImg, ...TEXTO_APOSTILA } : { ...baseImg, ...(POR_SLUG[p.slug] ?? {}) };
 
   // prova em números (só para curso ligado a edital)
   const disc = [...(ed?.edital_disciplinas ?? [])].sort((a, b) => a.ordem - b.ordem);

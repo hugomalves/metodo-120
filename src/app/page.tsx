@@ -6,6 +6,7 @@ import type { SlideNoticia } from '@/components/CarrosselVitrine';
 import { CartaoProduto } from '@/components/CartaoProduto';
 import { HeroOfertas, type SlideTopo } from '@/components/HeroOfertas';
 import { SlideOferta } from '@/components/SlideOferta';
+import { SlideApostilaDetran } from '@/components/SlideApostilaDetran';
 import { urlImagemProduto } from '@/lib/loja';
 import type { Produto as ProdutoLoja } from '@/lib/loja';
 import { createClient } from '@/lib/supabase/server';
@@ -68,9 +69,10 @@ export default async function Vitrine() {
   const cursoAberto = produtos.find((p) => p.tipo === 'curso' && p.venda_aberta && p.checkout_url);
   const abertos = editais.filter((e) => e.situacao === 'aberto');
   // Topo: a oferta principal (PM PE, ou o curso em destaque) e as próximas, ainda "em breve"
-  const cursos = loja.filter((p) => p.tipo === 'curso');
+  const cursos = loja.filter((p) => p.tipo === 'curso' && p.slug !== 'apostila-bizurada-detran-ma');
   const principal = cursos.find((p) => /pm\s?-?pe|pmpe|pernambuco/i.test(p.nome + ' ' + p.slug)) ?? cursos.find((p) => p.destaque) ?? cursos[0];
   const foto = EXPERT.fotoCorpo ?? EXPERT.fotoRosto;
+  const detran = loja.find((p) => p.slug === 'apostila-bizurada-detran-ma');
   const slides: SlideTopo[] = [
     // 1) a principal: a apresentação do expert, como sempre foi
     { id: 'expert', rotulo: 'Plano de 1 ano', conteudo: (
@@ -98,7 +100,11 @@ export default async function Vitrine() {
         preco={principal.gratuito ? 'GRÁTIS' : principal.preco} beneficios={principal.beneficios ?? []} href={`/curso/${principal.slug}`}
         botao={principal.gratuito ? 'Quero acessar' : 'Garantir minha vaga'} imagem={urlImagemProduto(principal.imagem_path)} />
     ) : <SlideOferta selo="Oferta principal" titulo="Reta Final PM PE" preco={null} beneficios={[]} href="/loja" botao="Ver a loja" imagem={null} /> },
-    ...[1, 2, 3].map((k) => ({ id: `breve-${k}`, rotulo: 'Em breve', conteudo: <SlideOferta selo="Em breve" titulo="Nova oferta chegando" preco={null} beneficios={[]} href={null} botao="Em breve" imagem={null} emBreve /> })),
+    // 3) a Apostila Bizurada do Detran MA (aparece quando o produto estiver marcado "À venda" no painel)
+    ...(detran ? [{ id: 'detran-ma', rotulo: 'Apostila Detran MA', conteudo: (
+      <SlideApostilaDetran preco={detran.preco} beneficios={detran.beneficios ?? []} href={`/curso/${detran.slug}`} />
+    ) }] : []),
+    ...[1, 2, 3].slice(detran ? 1 : 0).map((k) => ({ id: `breve-${k}`, rotulo: 'Em breve', conteudo: <SlideOferta selo="Em breve" titulo="Nova oferta chegando" preco={null} beneficios={[]} href={null} botao="Em breve" imagem={null} emBreve /> })),
   ];
   const ctaHref = cursoAberto?.checkout_url ?? '/planos';
 
