@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { MOTIVOS_ZERO } from '@/lib/redacao';
-import { corrigirTexto, preCorrigir, type PreCorrecao } from '@/lib/redacaoIA';
+import { corrigirTexto, lerApontamentos, preCorrigir, type PreCorrecao } from '@/lib/redacaoIA';
 import type { Resultado } from '../actions';
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -36,11 +36,17 @@ export async function corrigirRedacao(_: Resultado, f: FormData): Promise<Result
   const notas = [1, 2, 3, 4].map((i) => parseInt(txt(f, 'c' + i), 10));
   if (!zerada && notas.some((n) => !Number.isInteger(n) || n < 0 || n > 10)) return { erro: 'Cada critério vale de 0 a 10.' };
   const comentarios = Object.fromEntries([1, 2, 3, 4].map((i) => ['c' + i, txt(f, 'com' + i).slice(0, 1200)]).filter(([, v]) => v));
+  // apontamentos trecho a trecho que o professor manteve (os da IA vêm pré-preenchidos)
+  const total = Math.min(14, parseInt(txt(f, 'ap_n'), 10) || 0);
+  const apontamentos = lerApontamentos(Array.from({ length: total }, (_, i) => ({
+    incluir: f.get(`ap_incluir_${i}`) === 'on', criterio: txt(f, `ap_criterio_${i}`), trecho: txt(f, `ap_trecho_${i}`), problema: txt(f, `ap_problema_${i}`), sugestao: txt(f, `ap_sugestao_${i}`),
+  })).filter((a) => a.incluir));
+  const proxima = txt(f, 'proxima').slice(0, 600) || null;
   const [c1, c2, c3, c4] = zerada ? [0, 0, 0, 0] : notas;
   const { error } = await supabase.from('redacoes').update({
     c1, c2, c3, c4, nota: c1 + c2 + c3 + c4, zerada, motivo_zero: zerada ? motivo : null,
     pontos_fortes: txt(f, 'pontos_fortes').slice(0, 2000) || null, pontos_melhorar: txt(f, 'pontos_melhorar').slice(0, 2000) || null,
-    comentarios, status: 'corrigida', corrigida_em: new Date().toISOString(),
+    comentarios, apontamentos, proxima, status: 'corrigida', corrigida_em: new Date().toISOString(),
   }).eq('id', id);
   if (error) return { erro: 'Não foi possível salvar: ' + error.message };
   atualizar(id);

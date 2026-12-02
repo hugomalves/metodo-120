@@ -18,6 +18,9 @@ export const CRITERIOS = [
 ] as const;
 export type ChaveCriterio = 'c1' | 'c2' | 'c3' | 'c4';
 
+// Um ponto a melhorar: o trecho exato do texto, o problema e como fica melhor
+export type Apontamento = { criterio: ChaveCriterio; trecho: string; problema: string; sugestao: string };
+
 // O que zera a redação no edital (as 2 últimas só valem para a folha escrita à mão)
 export const MOTIVOS_ZERO = [
   'Fuga ao tema',

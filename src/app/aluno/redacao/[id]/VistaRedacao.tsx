@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArquivoRedacao } from '@/components/ArquivoRedacao';
 import { Caminho, PAINEL_ALUNO } from '@/components/Caminho';
-import { CRITERIOS, NOTA_MAXIMA, dataBR, estimarLinhas, faixaNota, propostaPorSlug } from '@/lib/redacao';
+import { CRITERIOS, NOTA_MAXIMA, dataBR, estimarLinhas, faixaNota, propostaPorSlug, type Apontamento } from '@/lib/redacao';
+import { TextoMarcado } from '../TextoMarcado';
 import { AbasRedacao } from '../AbasRedacao';
 import { apagarRedacao } from '../acoes';
 import s from '../redacao.module.css';
@@ -10,6 +11,7 @@ export type R = {
   id: string; tema: string; proposta: string | null; texto: string | null; arquivo_path: string | null; status: string;
   c1: number | null; c2: number | null; c3: number | null; c4: number | null; nota: number | null; zerada: boolean; motivo_zero: string | null;
   pontos_fortes: string | null; pontos_melhorar: string | null; comentarios: Record<string, string>; enviada_em: string; corrigida_em: string | null;
+  apontamentos?: Apontamento[] | null; proxima?: string | null;
 };
 
 // Uma redação do aluno: o texto (ou o arquivo) e a correção nos 4 critérios
@@ -17,6 +19,7 @@ export function VistaRedacao({ r, arquivoUrl, enviada }: { r: R; arquivoUrl: str
   const corrigida = r.status === 'corrigida';
   const faixa = faixaNota(r.nota);
   const proposta = propostaPorSlug(r.proposta);
+  const aps = r.apontamentos ?? [];
 
   return (
     <div className={s.pagina}>
@@ -30,7 +33,7 @@ export function VistaRedacao({ r, arquivoUrl, enviada }: { r: R; arquivoUrl: str
       </div>
       <div className={s.duas}>
         <article className={s.texto} aria-label="Sua redação">
-          {r.arquivo_path ? <ArquivoRedacao url={arquivoUrl} caminho={r.arquivo_path} /> : (r.texto ?? '').split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}
+          {r.arquivo_path ? <ArquivoRedacao url={arquivoUrl} caminho={r.arquivo_path} /> : <TextoMarcado texto={r.texto ?? ''} apontamentos={corrigida ? aps : []} />}
           {r.texto && <p className="suave" style={{ textIndent: 0, fontSize: 13.5, marginTop: 16 }}>≈ {estimarLinhas(r.texto)} linhas na folha · enviada em {dataBR(r.enviada_em)}</p>}
           {!corrigida && (
             <form action={apagarRedacao} style={{ marginTop: 16 }}>
@@ -61,6 +64,28 @@ export function VistaRedacao({ r, arquivoUrl, enviada }: { r: R; arquivoUrl: str
           )}
         </aside>
       </div>
+      {corrigida && aps.length > 0 && (
+        <section className={s.apontamentos} aria-labelledby="ap-t">
+          <h2 id="ap-t">Onde melhorar, trecho a trecho</h2>
+          <p>{r.texto ? 'Os números aparecem destacados no seu texto.' : 'Procure cada trecho na sua folha.'} Reescreva estes pontos antes da próxima redação.</p>
+          <ol className={s.apLista}>
+            {aps.map((a, i) => (
+              <li key={i} className={s.apItem}>
+                <span className={s.apNum} aria-hidden="true">{i + 1}</span>
+                <div className={s.apCorpo}>
+                  <small>{CRITERIOS.find((c) => `c${c.n}` === a.criterio)?.nome ?? 'Gramática'}</small>
+                  <q>{a.trecho}</q>
+                  {a.problema && <p><b>O problema:</b> {a.problema}</p>}
+                  {a.sugestao && <p className={s.apMelhor}><b>Como melhorar:</b> {a.sugestao}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {corrigida && r.proxima && (
+        <div className={s.proxima}><div><b>Meta para a próxima redação</b><p>{r.proxima}</p></div></div>
+      )}
     </div>
   );
 }

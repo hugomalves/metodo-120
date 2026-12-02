@@ -36,6 +36,15 @@ export function TesteIA() {
               <p style={{ margin: '4px 0 0' }}>{r.comentarios[`c${c.n}` as 'c1']}</p>
             </div>
           ))}
+          {r.apontamentos.length > 0 && (
+            <div style={{ borderTop: '1px solid var(--linha)', paddingTop: 10 }}>
+              <b>Onde melhorar, trecho a trecho</b>
+              <ol style={{ margin: '6px 0 0', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {r.apontamentos.map((a, i) => <li key={i}><i>“{a.trecho}”</i> ({a.criterio.toUpperCase()}): {a.problema} <b>Como melhorar:</b> {a.sugestao}</li>)}
+              </ol>
+            </div>
+          )}
+          {r.proxima && <p style={{ margin: 0 }}><b>Meta para a próxima:</b> {r.proxima}</p>}
           {r.pontos_fortes && <p style={{ margin: 0 }}><b>Pontos fortes:</b> {r.pontos_fortes}</p>}
           {r.pontos_melhorar && <p style={{ margin: 0 }}><b>Para subir a nota:</b> {r.pontos_melhorar}</p>}
         </div>

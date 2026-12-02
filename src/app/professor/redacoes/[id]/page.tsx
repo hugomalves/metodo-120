@@ -3,7 +3,8 @@ import { ArquivoRedacao } from '@/components/ArquivoRedacao';
 import { linkArquivoRedacao } from '@/lib/redacaoArquivo';
 import { createClient } from '@/lib/supabase/server';
 import { Caminho, PAINEL_PROFESSOR } from '@/components/Caminho';
-import { CRITERIOS, dataBR, estimarLinhas, propostaPorSlug } from '@/lib/redacao';
+import { CRITERIOS, dataBR, estimarLinhas, propostaPorSlug, type Apontamento } from '@/lib/redacao';
+import { TextoMarcado } from '@/app/aluno/redacao/TextoMarcado';
 import { iaConfigurada } from '@/lib/redacaoIA';
 import { FormAcao } from '../../FormAcao';
 import { gerarPreCorrecao } from '../acoes';
@@ -19,10 +20,12 @@ type Red = {
   id: string; tema: string; proposta: string | null; texto: string | null; arquivo_path: string | null; status: string; enviada_em: string;
   c1: number | null; c2: number | null; c3: number | null; c4: number | null; zerada: boolean; motivo_zero: string | null;
   pontos_fortes: string | null; pontos_melhorar: string | null; comentarios: Record<string, string>; perfis: { nome: string | null } | null;
+  apontamentos: Apontamento[] | null; proxima: string | null;
 };
 type IA = {
   status: 'pendente' | 'pronta' | 'erro'; c1: number | null; c2: number | null; c3: number | null; c4: number | null; nota: number | null; zerar: boolean; motivo_zero: string | null;
   comentarios: Record<string, string>; pontos_fortes: string | null; pontos_melhorar: string | null; alerta: string | null; modelo: string | null; erro: string | null;
+  apontamentos: Apontamento[] | null; proxima: string | null;
 };
 
 export default async function CorrigirRedacao({ params }: { params: Promise<{ id: string }> }) {
@@ -40,8 +43,8 @@ export default async function CorrigirRedacao({ params }: { params: Promise<{ id
   // ainda sem correção do professor: o formulário vem preenchido com a pré-correção da IA
   const usarIA = red.status === 'enviada' && ia?.status === 'pronta';
   const inicial = usarIA
-    ? { notas: [ia!.c1, ia!.c2, ia!.c3, ia!.c4], comentarios: ia!.comentarios ?? {}, fortes: ia!.pontos_fortes ?? '', melhorar: ia!.pontos_melhorar ?? '', zerada: ia!.zerar, motivo: ia!.motivo_zero ?? '' }
-    : { notas: [red.c1, red.c2, red.c3, red.c4], comentarios: red.comentarios ?? {}, fortes: red.pontos_fortes ?? '', melhorar: red.pontos_melhorar ?? '', zerada: red.zerada, motivo: red.motivo_zero ?? '' };
+    ? { notas: [ia!.c1, ia!.c2, ia!.c3, ia!.c4], comentarios: ia!.comentarios ?? {}, fortes: ia!.pontos_fortes ?? '', melhorar: ia!.pontos_melhorar ?? '', zerada: ia!.zerar, motivo: ia!.motivo_zero ?? '', apontamentos: ia!.apontamentos ?? [], proxima: ia!.proxima ?? '' }
+    : { notas: [red.c1, red.c2, red.c3, red.c4], comentarios: red.comentarios ?? {}, fortes: red.pontos_fortes ?? '', melhorar: red.pontos_melhorar ?? '', zerada: red.zerada, motivo: red.motivo_zero ?? '', apontamentos: red.apontamentos ?? [], proxima: red.proxima ?? '' };
   const configurada = iaConfigurada();
 
   return (
@@ -60,7 +63,7 @@ export default async function CorrigirRedacao({ params }: { params: Promise<{ id
       )}
       <div className={r.duas}>
         <article className={r.texto} aria-label="Texto do aluno">
-          {red.arquivo_path ? <ArquivoRedacao url={arquivoUrl} caminho={red.arquivo_path} /> : (red.texto ?? '').split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}
+          {red.arquivo_path ? <ArquivoRedacao url={arquivoUrl} caminho={red.arquivo_path} /> : <TextoMarcado texto={red.texto ?? ''} apontamentos={inicial.apontamentos} />}
         </article>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <section className={`cartao ${styles.bloco}`} aria-labelledby="ia-t">

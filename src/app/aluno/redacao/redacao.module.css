@@ -284,3 +284,22 @@
   .aulaCabeca, .aulaTarefa { padding: 20px 16px; }
   .aulaCorpo { font-size: 16px; }
 }
+
+/* ---------- Onde melhorar (apontamentos trecho a trecho) ---------- */
+.marca { background: rgba(245, 165, 36, 0.28); color: inherit; padding: 1px 2px; border-radius: 3px; border-bottom: 2px solid #f5a524; }
+.marca sup { font-size: 10px; font-weight: 800; color: #f5a524; margin-left: 2px; }
+.apontamentos { display: flex; flex-direction: column; gap: 10px; }
+.apontamentos h2 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+.apontamentos > p { margin: 0; color: var(--suave); }
+.apLista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 10px; }
+.apItem { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 14px 16px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 6px; }
+.apNum { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f5a524; color: #1b1405; font-weight: 800; font-size: 14px; }
+.apCorpo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.apCorpo small { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--suave); }
+.apCorpo q { font-style: italic; color: var(--texto); }
+.apCorpo p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--texto-2); }
+.apCorpo p b { color: var(--texto); }
+.apMelhor { padding: 8px 10px; border-radius: 4px; background: rgba(34, 179, 90, 0.12); border-left: 3px solid #22b35a; }
+.proxima { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 6px; background: rgba(47, 107, 255, 0.12); border: 1px solid rgba(47, 107, 255, 0.4); }
+.proxima b { display: block; font-family: var(--font-display); font-size: 16px; margin-bottom: 4px; }
+.proxima p { margin: 0; line-height: 1.55; white-space: pre-line; }
