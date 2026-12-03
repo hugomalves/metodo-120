@@ -667,3 +667,39 @@ export async function salvarDestaques(_: Resultado, f: FormData): Promise<Result
   revalidatePath('/', 'layout');
   return { ok: 'Destaques salvos. A faixa azul e o botão Oferta já mudaram no site.' };
 }
+
+// ---------- Vários PDFs no mesmo produto (ex.: os 10 PDFs dos 5 simulados) ----------
+// os arquivos já foram enviados pelo navegador para a pasta privada 'produtos-pdf'; aqui só entram na lista do produto
+export async function registrarArquivosProduto(produtoId: string, itens: { titulo: string; caminho: string }[]): Promise<Resultado> {
+  if (!/^[0-9a-f-]{36}$/i.test(produtoId)) return { erro: 'Produto inválido.' };
+  const validos = itens.filter((i) => /^[\w.-]+\.pdf$/i.test(i.caminho) && i.titulo.trim()).slice(0, 60);
+  if (!validos.length) return { erro: 'Nenhum PDF para salvar.' };
+  const supabase = await createClient();
+  const { data: ult } = await supabase.from('produto_arquivos').select('ordem').eq('produto_id', produtoId).order('ordem', { ascending: false }).limit(1).maybeSingle();
+  const base = ((ult as { ordem: number } | null)?.ordem ?? 0) + 1;
+  const { error } = await supabase.from('produto_arquivos').insert(validos.map((i, n) => ({ produto_id: produtoId, titulo: i.titulo.trim().slice(0, 160), pdf_path: i.caminho, ordem: base + n })));
+  if (error) return { erro: 'Não foi possível salvar: ' + error.message };
+  revalidatePath('/professor/produtos');
+  return { ok: `${validos.length} PDF(s) adicionados. Quem comprou já vê na área do aluno.` };
+}
+
+export async function apagarArquivoProduto(id: string): Promise<Resultado> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { erro: 'Arquivo inválido.' };
+  const supabase = await createClient();
+  const { data: a } = await supabase.from('produto_arquivos').select('pdf_path').eq('id', id).maybeSingle();
+  const { error } = await supabase.from('produto_arquivos').delete().eq('id', id);
+  if (error) return { erro: 'Não foi possível apagar: ' + error.message };
+  if (a) await supabase.storage.from('produtos-pdf').remove([(a as { pdf_path: string }).pdf_path]);
+  revalidatePath('/professor/produtos');
+  return { ok: 'PDF apagado.' };
+}
+
+export async function renomearArquivoProduto(id: string, titulo: string): Promise<Resultado> {
+  const t = titulo.trim().slice(0, 160);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !t) return { erro: 'Informe o nome.' };
+  const supabase = await createClient();
+  const { error } = await supabase.from('produto_arquivos').update({ titulo: t }).eq('id', id);
+  if (error) return { erro: 'Não foi possível renomear: ' + error.message };
+  revalidatePath('/professor/produtos');
+  return { ok: 'Nome salvo.' };
+}

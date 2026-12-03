@@ -4,6 +4,7 @@ import { salvarProdutoLoja, salvarDestaques } from '../actions';
 import { FormAcao } from '../FormAcao';
 import { CampoImagemProduto } from './CampoImagemProduto';
 import { CampoPdfProduto } from './CampoPdfProduto';
+import { ArquivosProduto } from './ArquivosProduto';
 import { urlImagemProduto } from '@/lib/loja';
 import styles from '../professor.module.css';
 
@@ -65,15 +66,18 @@ function Form({ p, editais, pdf, cursos = [] }: { p?: P; editais: { id: string; 
 
 export default async function Produtos() {
   const supabase = await createClient();
-  const [{ data }, { data: eds }, { data: pdfsRaw }, { data: edsPub }, { data: cfg }] = await Promise.all([
+  const [{ data }, { data: eds }, { data: pdfsRaw }, { data: arqsRaw }, { data: edsPub }, { data: cfg }] = await Promise.all([
     supabase.from('produtos').select('*').order('ordem').order('nome'),
     supabase.from('editais').select('id, nome').order('nome'),
     supabase.from('produto_pdfs').select('produto_id, nome_arquivo'),
+    supabase.from('produto_arquivos').select('id, produto_id, titulo').order('ordem'),
     supabase.from('editais').select('slug, nome, situacao').eq('publicado', true).order('nome'),
     supabase.from('configuracoes').select('valor').eq('chave', 'vitrine_destaque').maybeSingle(),
   ]);
   const destaque = ((cfg as { valor?: { edital?: string; oferta?: string } } | null)?.valor ?? {});
   const editaisPublicados = (edsPub ?? []) as { slug: string; nome: string; situacao: string }[];
+  const arquivosPorProduto = new Map<string, { id: string; titulo: string }[]>();
+  for (const a of (arqsRaw ?? []) as { id: string; produto_id: string; titulo: string }[]) arquivosPorProduto.set(a.produto_id, [...(arquivosPorProduto.get(a.produto_id) ?? []), { id: a.id, titulo: a.titulo }]);
   const pdfs = new Map(((pdfsRaw ?? []) as { produto_id: string; nome_arquivo: string | null }[]).map((x) => [x.produto_id, x.nome_arquivo ?? 'arquivo enviado']));
   const produtos = (data ?? []) as P[];
   const editais = (eds ?? []) as { id: string; nome: string }[];
@@ -116,9 +120,10 @@ export default async function Produtos() {
         <details key={p.id} className={`cartao ${styles.bloco}`}>
           <summary style={{ cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className={`${styles.chip} ${p.venda_aberta ? styles.chipOk : styles.chipNeutro}`}>{p.venda_aberta ? 'À venda' : 'Fechado'}</span>
-            <b>{p.nome}</b><span className="suave">· {TIPOS[p.tipo]?.split(' (')[0] ?? p.tipo}{p.preco ? ` · ${p.preco}` : ''}{p.destaque ? ' · destaque' : ''}</span>
+            <b>{p.nome}</b><span className="suave">· {TIPOS[p.tipo]?.split(' (')[0] ?? p.tipo}{p.preco ? ` · ${p.preco}` : ''}{p.destaque ? ' · destaque' : ''}{arquivosPorProduto.get(p.id)?.length ? ` · ${arquivosPorProduto.get(p.id)!.length} PDFs` : ''}</span>
           </summary>
           <div style={{ paddingTop: 12 }}><Form p={p} editais={editais} pdf={pdfs.get(p.id) ?? null} cursos={cursos} /></div>
+          <ArquivosProduto produtoId={p.id} arquivos={arquivosPorProduto.get(p.id) ?? []} />
         </details>
       ))}
     </>

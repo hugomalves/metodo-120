@@ -27,7 +27,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!chave) return NextResponse.json({ erro: 'entrega não configurada' }, { status: 503 });
   const admin = criarAdmin(SUPABASE_URL, chave, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  const { data: reg } = await admin.from('produto_pdfs').select('pdf_path, nome_arquivo').eq('produto_id', produtoId).maybeSingle();
+  // ?arquivo=ID abre um dos PDFs da lista do produto (ex.: Simulado 03 - Gabarito); sem ele, o PDF principal
+  const arquivoId = request.nextUrl.searchParams.get('arquivo') ?? '';
+  let reg: { pdf_path: string; nome_arquivo: string | null } | null = null;
+  if (arquivoId) {
+    if (!/^[0-9a-f-]{36}$/i.test(arquivoId)) return NextResponse.json({ erro: 'material não encontrado' }, { status: 404 });
+    const { data: a } = await admin.from('produto_arquivos').select('pdf_path, titulo').eq('id', arquivoId).eq('produto_id', produtoId).maybeSingle();
+    if (a) reg = { pdf_path: (a as { pdf_path: string }).pdf_path, nome_arquivo: (a as { titulo: string }).titulo };
+  } else {
+    const { data: d } = await admin.from('produto_pdfs').select('pdf_path, nome_arquivo').eq('produto_id', produtoId).maybeSingle();
+    reg = (d ?? null) as typeof reg;
+  }
   if (!reg) return NextResponse.json({ erro: 'material não encontrado' }, { status: 404 });
   const { data: arquivo, error } = await admin.storage.from('produtos-pdf').download(reg.pdf_path as string);
   if (error || !arquivo) return NextResponse.json({ erro: 'não foi possível abrir o arquivo' }, { status: 500 });

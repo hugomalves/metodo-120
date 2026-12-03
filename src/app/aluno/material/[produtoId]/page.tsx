@@ -19,10 +19,13 @@ export default async function Material({ params }: { params: Promise<{ produtoId
   const { data: { user } } = await supabase.auth.getUser();
   const { data: dados } = await supabase.from('dados_comprador').select('nome, cpf, telefone').eq('email', (user?.email ?? '').toLowerCase()).maybeSingle();
   const d = dados as { nome: string; cpf: string; telefone: string } | null;
+  // a lista de PDFs do produto (o principal e os outros, ex.: prova e gabarito de cada simulado)
+  const { data: arqs } = await supabase.rpc('arquivos_do_produto', { p_produto: produtoId });
+  const arquivos = (arqs ?? []) as { arquivo_id: string | null; titulo: string }[];
 
   return (
     <>
-      <Caminho passos={[PAINEL_ALUNO, { rotulo: 'Cursos em PDF', href: '/aluno/cursos' }, { rotulo: 'Meu PDF' }]} />
+      <Caminho passos={[PAINEL_ALUNO, { rotulo: 'Cursos em PDF', href: '/aluno/cursos' }, { rotulo: 'Meus PDFs' }]} />
       <div className={s.cabeca}>
         <h1 className={`display ${s.titulo}`}>{(prod as { nome: string } | null)?.nome ?? 'Meu PDF'}</h1>
         <p className="suave" style={{ margin: 0, maxWidth: '64ch' }}>
@@ -36,9 +39,22 @@ export default async function Material({ params }: { params: Promise<{ produtoId
             <p style={{ margin: '6px 0 0', fontWeight: 700 }}>{d.nome}</p>
             <p className="suave" style={{ margin: 0 }}>CPF {formatarCpf(d.cpf)} · {formatarTelefone(d.telefone)}</p>
           </div>
-          <div className="linha-flex">
-            <a href={`/api/material/${produtoId}`} target="_blank" rel="noopener" className="btn btn-azul">Abrir meu PDF</a>
-          </div>
+          {arquivos.length <= 1 ? (
+            <div className="linha-flex">
+              <a href={`/api/material/${produtoId}${arquivos[0]?.arquivo_id ? `?arquivo=${arquivos[0].arquivo_id}` : ''}`} target="_blank" rel="noopener" className="btn btn-azul">Abrir meu PDF</a>
+            </div>
+          ) : (
+            <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {arquivos.map((a, i) => (
+                <li key={a.arquivo_id ?? 'principal'}>
+                  <a href={`/api/material/${produtoId}${a.arquivo_id ? `?arquivo=${a.arquivo_id}` : ''}`} target="_blank" rel="noopener"
+                    className="btn btn-linha" style={{ width: '100%', justifyContent: 'space-between', display: 'flex' }}>
+                    <span>{i + 1}. {a.titulo.replace(/\.pdf$/i, '')}</span><span aria-hidden="true">Abrir →</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
           <p className="suave" style={{ margin: 0, fontSize: 13.5 }}>
             Os dados vêm da sua compra. Se algo estiver errado, escreva para o suporte. Se o arquivo for grande, a preparação pode levar alguns segundos.
           </p>
