@@ -1,0 +1,68 @@
+{
+ "prova": {
+  "codigo": "PT-AOCP-1",
+  "banca": "Instituto AOCP",
+  "tipo": "multipla",
+  "origem": "prova"
+ },
+ "textos_base": [
+  {
+   "codigo": "TB-F5F331E754",
+   "texto": "Texto 2\n\nO papel das ouvidorias na comunicação pública do poder legislativo municipal: um estudo de caso na região do Alto Tietê/SP\n\nA Lei de Acesso à Informação é fruto dos debates no Conselho de Transparência Pública e Combate à Corrupção, órgão vinculado à Controladoria Geral da União (CGU). A LAI foi discutida e votada pelo Congresso Nacional entre 2009 e 2011, através do Projeto de lei 5.228/2009, que foi convertido na lei 12.527 (BRASIL, 2011). A partir do marco regulatório, órgãos e entidades do poder público devem disponibilizar o Serviço de Informações ao Cidadão, através do qual será possível “protocolizar documentos e requerimentos de acesso à informação; orientar sobre procedimentos de acesso, indicando data, local e modo em que será feita a consulta; informar sobre a tramitação de documentos” (BRASIL, 2017, p. 14). A LAI determina que “é dever dos órgãos e entidades públicas promover, independentemente de requerimentos, a divulgação em local de fácil acesso, no âmbito de suas competências, de informações de interesse coletivo ou geral por eles produzidas ou custodiadas” (BRASIL, 2011, p. 3). Para a divulgação das informações fica estabelecido a necessidade de informar sobre: registros de despesa, informações de contato, dados gerais para acompanhamento de programas e ações, assim como respostas a perguntas frequentes da sociedade. A Lei prevê que “os órgãos e entidades públicas deverão utilizar todos os meios e instrumentos de que se dispuserem, sendo obrigatória a divulgação em sítios oficiais da rede mundial de computadores”.\n\nA LAI também prevê prazos, gratuidade no fornecimento, exceções (dados pessoais e informações classificadas como sigilosas) e disponibilidade de informações em variados formatos e tecnologias, inclusive em endereços eletrônicos, com dados como: “endereços e telefones das unidades e horários de atendimento ao público; dados gerais para acompanhamento de programas, ações, projetos e obras; respostas a perguntas mais frequentes da sociedade”. (BRASIL, 2017, p. 15). (...).\n\nEntre os mecanismos de participação social institucionalizados pelo Estado, as ouvidorias públicas ocupam posição de destaque, ao se estabelecerem como um lócus privilegiado de escuta e defesa dos direitos dos cidadãos, atuando na mediação das relações entre estes e a administração pública. Não se trata da única forma, mas de um robusto canal onde a comunicação pública pode se dar de forma unilateral, informando os cidadãos sobre demandas de interesse público.\n\nDisponível em: https://bd.camara.leg.br/bd/handle/bdcamara/41064. Acesso em: 10 fev. 2024.",
+   "figuras": []
+  },
+  {
+   "codigo": "TB-A94E1ABFD9",
+   "texto": "Ler pouco\n\nRubem Alves\n\nJovem, eu sonhava ter uma grande biblioteca. E fui assim pela vida, comprando os livros que podia. Tive de desenvolver métodos para controlar minha voracidade, porque o dinheiro e o tempo eram poucos. Entrava na livraria, separava todos os livros que desejava comprar e, ao me aproximar do caixa, colocava-os sobre o balcão e me perguntava diante de cada um: “Tenho necessidade imediata desse livro? Tenho outros, em casa, ainda não lidos? Posso esperar?” E assim ia pegando cada um deles e os devolvendo às prateleiras. A despeito desse método de controle, cheguei a ter uma biblioteca significativa, mais do que suficiente para as minhas necessidades.\n\nNotei, à medida em que envelhecia, uma mudança nas minhas preferências: passei a ter mais prazer na seção dos livros de arte nas livrarias. Os livros de ciência a gente lê uma vez, fica sabendo e não tem necessidade de ler de novo. Com os livros de arte acontece diferente. Cada vez que os abrimos é um encantamento novo! Creio que meu amor pelos livros de arte tem a ver com experiências infantis.\n\nTalvez que os psicanalistas interpretem esse amor como uma manifestação neurótica de regressão. Não me incomodo. Pois, em oposição à psicanálise que considera a infância como um período de imaturidade que deve ser ultrapassado para que nos tornemos adultos, eu, inspirado por teólogos e poetas, considero a maturidade como uma doença a ser curada. Bem reza a Adélia Prado: “Meu Deus, me dá cinco anos, me cura de ser grande…” E não pensem que isso é maluquice de poeta. Peter Berger, um sociólogo inteligente e com senso de humor, definiu “maturidade”, essa qualidade tão valorizada, como “um estado de mente que se acomodou, ajustou-se ao status quo e abandonou os sonhos selvagens de aventura e realização…” Menino de cinco anos, eu passava horas vendo um livro da minha mãe, cheio de figuras. Lembro-me: uma delas era um prédio de dez andares com a seguinte explicação: “Nos Estados Unidos há casas de dez andares.” E havia a figura de um caçador de jacarés, e de crianças esquimós saudando a chegada do sol.\n\nO fato é que comecei a mudar os meus gostos e chegou um momento em que, olhando para aquelas estantes cheias de livros, eu me perguntei: “Já sou velho. Terei tempo de ler todos esses livros? Eu quero ler todos esses livros?” Não, nem tenho tempo e nem quero. Então, por que guardá-los? Resolvi dar os livros que eu não amava. Compreendi, então, que não se pode falar em amor pelos livros, em geral. Um homem que diz amar todas as mulheres na verdade não ama nenhuma. Nunca se apaixonará. O mesmo vale para os livros. Assim, fui aos meus livros com a pergunta: “Você me ama?” (Acha que estou louco? É Roland Barthes que declara que o texto tem de dar provas de que me deseja. Há muitos livros que dão provas de que me odeiam. Outros me ignoram totalmente, nada querem de mim…). “Vou querer ler você de novo?” Se as respostas eram negativas o livro era separado para ser dado. [...]\n\nAdaptado de: https://www.redarte.org.br/2011/02/08/ler-poucorubem- alves/. Acesso em: 29 dez 2023.",
+   "figuras": []
+  }
+ ],
+ "questoes": [
+  {
+   "codigo": "AOCP-CM-NOVA-IGUACU-2024-ANA-CONT-B525DB",
+   "prova": "AOCP-CM-NOVA-IGUACU-2024-ANA-CONTAB",
+   "banca": "Instituto AOCP",
+   "orgao": "CM Nova Iguaçu",
+   "cargo": "Ana · Contábil",
+   "ano": 2024,
+   "disciplina": "Língua Portuguesa",
+   "assunto": "Emprego do \"que\"",
+   "texto_base": "TB-F5F331E754",
+   "enunciado": "Em relação à função do “que” e do “se” na frase “Se a LAI não tivesse sido implementada, as informações que atualmente se consultam facilmente estariam pouco acessíveis”, assinale a alternativa correta.",
+   "alternativas": {
+    "A": "“Se” é um pronome que indica quem é o sujeito, e o “que” indica relação à ideia anterior a ele.",
+    "B": "“Se” é uma conjunção que indica ideia de condição, e “que” é um pronome que indica ideia de interrogação.",
+    "C": "“Se” é um pronome que indica a indeterminação do sujeito, e “que” é um pronome que tem função de demonstração do sujeito.",
+    "D": "“Se” é uma conjunção que indica ideia de condição, e “que” é um pronome que indica a relação com a ideia imediatamente anterior a ele.",
+    "E": "Ambos “se” e “que” são conjunções coordenativas que têm como função conectar as ideias semelhantes."
+   },
+   "resposta": "D",
+   "tipo": "multipla",
+   "origem": "prova",
+   "figuras": []
+  },
+  {
+   "codigo": "AOCP-FMSSL-2024-ADV-809AE4",
+   "prova": "AOCP-FMSSL-2024-ADV",
+   "banca": "Instituto AOCP",
+   "orgao": "FMSSL",
+   "cargo": "Adv",
+   "ano": 2024,
+   "disciplina": "Língua Portuguesa",
+   "assunto": "Emprego do \"que\"",
+   "texto_base": "TB-A94E1ABFD9",
+   "enunciado": "Assinale a alternativa que classifica corretamente o uso do “que” destacado em “Talvez que os psicanalistas interpretem esse amor como uma manifestação neurótica de regressão.”.",
+   "alternativas": {
+    "A": "Pronome relativo.",
+    "B": "Advérbio intensificador.",
+    "C": "Partícula expletiva.",
+    "D": "Conjunção integrante de oração.",
+    "E": "Pronome apassivador."
+   },
+   "resposta": "C",
+   "tipo": "multipla",
+   "origem": "prova",
+   "figuras": []
+  }
+ ]
+}
