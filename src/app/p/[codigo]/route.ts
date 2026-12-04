@@ -11,6 +11,8 @@ const CODIGOS: Record<string, { slug: string; reserva: string }> = {
   'caderno-ma': { slug: 'caderno-500-questoes-detran-ma', reserva: '/detran-ma#materiais' },
   'historia-ma': { slug: 'historia-maranhao-detran-ma', reserva: '/detran-ma#materiais' },
   'combo-ma': { slug: 'combo-detran-ma', reserva: '/detran-ma#materiais' },
+  'analista-ma': { slug: 'apostila-bizurada-detran-ma-analista', reserva: '/detran-ma#materiais' },
+  'combo-apostilas-ma': { slug: 'combo-apostilas-detran-ma', reserva: '/detran-ma#combo' },
   'detran-ma': { slug: '', reserva: '/detran-ma' },
 };
 

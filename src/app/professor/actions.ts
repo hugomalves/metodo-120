@@ -609,6 +609,25 @@ export async function salvarProdutoLoja(_: Resultado, f: FormData): Promise<Resu
     const { data: p } = id ? { data: { id } } : await supabase.from('produtos').select('id').eq('slug', slug).maybeSingle();
     if (p) await supabase.from('produto_editais').upsert({ produto_id: (p as { id: string }).id, edital_id: linha.edital_id }, { onConflict: 'produto_id,edital_id', ignoreDuplicates: true });
   }
+  // Combo: os produtos que este produto também libera (a matrícula do combo cria as dos produtos de dentro, no banco)
+  {
+    const { data: prod } = id ? { data: { id } } : await supabase.from('produtos').select('id').eq('slug', slug).maybeSingle();
+    const comboId = (prod as { id: string } | null)?.id;
+    const itens = [...new Set(f.getAll('combo_itens').map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x) && x !== comboId))];
+    if (comboId) {
+      const { data: antes } = await supabase.from('combo_itens').select('produto_id').eq('combo_id', comboId);
+      const tirar = ((antes ?? []) as { produto_id: string }[]).map((x) => x.produto_id).filter((x) => !itens.includes(x));
+      if (tirar.length) await supabase.from('combo_itens').delete().eq('combo_id', comboId).in('produto_id', tirar);
+      if (itens.length) {
+        const rc = await supabase.from('combo_itens').upsert(itens.map((x) => ({ combo_id: comboId, produto_id: x })), { onConflict: 'combo_id,produto_id', ignoreDuplicates: true });
+        if (rc.error) return { erro: 'Produto salvo, mas os itens do combo não foram gravados: ' + rc.error.message };
+        // o combo aparece nos editais dos produtos de dentro dele (ex.: nos dois cargos do Detran MA, em Materiais grátis)
+        const { data: eds } = await supabase.from('produtos').select('edital_id').in('id', itens).not('edital_id', 'is', null);
+        const ligar = [...new Set(((eds ?? []) as { edital_id: string }[]).map((x) => x.edital_id))];
+        if (ligar.length) await supabase.from('produto_editais').upsert(ligar.map((e) => ({ produto_id: comboId, edital_id: e })), { onConflict: 'produto_id,edital_id', ignoreDuplicates: true });
+      }
+    }
+  }
   // PDF do produto (já enviado pelo navegador para a pasta privada 'produtos-pdf')
   const novoPdf = txt(f, 'pdf_path');
   const tirarPdf = f.get('remover_pdf') === 'on';

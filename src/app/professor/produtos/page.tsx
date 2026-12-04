@@ -17,7 +17,8 @@ type P = {
 };
 const TIPOS: Record<string, string> = { curso: 'Curso em PDF (libera as aulas, os minissimulados e os simulados do edital)', simulados: 'Pacote de simulados', mentoria: 'Mentoria individual', banco: 'Banco de questões completo' };
 
-function Form({ p, editais, pdf, cursos = [] }: { p?: P; editais: { id: string; nome: string }[]; pdf?: string | null; cursos?: { id: string; nome: string }[] }) {
+type Opcao = { id: string; nome: string };
+function Form({ p, editais, pdf, cursos = [], todos = [], noCombo = [] }: { p?: P; editais: Opcao[]; pdf?: string | null; cursos?: Opcao[]; todos?: Opcao[]; noCombo?: string[] }) {
   const id = p?.id ?? 'novo';
   return (
     <FormAcao key={p ? JSON.stringify(p) + (pdf ?? '') : 'novo'} acao={salvarProdutoLoja} botao={p ? 'Salvar' : 'Criar produto'}>
@@ -49,6 +50,14 @@ function Form({ p, editais, pdf, cursos = [] }: { p?: P; editais: { id: string; 
           </select>
         </div>
       </div>
+      <fieldset className="campo" style={{ border: '1px solid var(--linha)', padding: '10px 12px', margin: 0 }}>
+        <legend style={{ padding: '0 6px' }}>Combo: quem compra este produto recebe também (marque os produtos de dentro do combo; deixe tudo desmarcado se não for combo)</legend>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px' }}>
+          {todos.filter((x) => x.id !== p?.id).map((x) => (
+            <label key={x.id} className={styles.check} style={{ margin: 0 }}><input type="checkbox" name="combo_itens" value={x.id} defaultChecked={noCombo.includes(x.id)} /> {x.nome}</label>
+          ))}
+        </div>
+      </fieldset>
       <CampoImagemProduto id={id} url={urlImagemProduto(p?.imagem_path)} temImagem={Boolean(p?.imagem_path)} />
       <CampoPdfProduto id={id} atual={pdf ?? null} />
       <div className="campo"><label htmlFor={`pd-${id}`}>Descrição curta (até 600 caracteres)</label><textarea id={`pd-${id}`} name="descricao" rows={2} maxLength={600} defaultValue={p?.descricao ?? ''} /></div>
@@ -66,14 +75,17 @@ function Form({ p, editais, pdf, cursos = [] }: { p?: P; editais: { id: string; 
 
 export default async function Produtos() {
   const supabase = await createClient();
-  const [{ data }, { data: eds }, { data: pdfsRaw }, { data: arqsRaw }, { data: edsPub }, { data: cfg }] = await Promise.all([
+  const [{ data }, { data: eds }, { data: pdfsRaw }, { data: arqsRaw }, { data: edsPub }, { data: cfg }, { data: combosRaw }] = await Promise.all([
     supabase.from('produtos').select('*').order('ordem').order('nome'),
     supabase.from('editais').select('id, nome').order('nome'),
     supabase.from('produto_pdfs').select('produto_id, nome_arquivo'),
     supabase.from('produto_arquivos').select('id, produto_id, titulo').order('ordem'),
     supabase.from('editais').select('slug, nome, situacao').eq('publicado', true).order('nome'),
     supabase.from('configuracoes').select('valor').eq('chave', 'vitrine_destaque').maybeSingle(),
+    supabase.from('combo_itens').select('combo_id, produto_id'),
   ]);
+  const itensDoCombo = new Map<string, string[]>();
+  for (const c of (combosRaw ?? []) as { combo_id: string; produto_id: string }[]) itensDoCombo.set(c.combo_id, [...(itensDoCombo.get(c.combo_id) ?? []), c.produto_id]);
   const destaque = ((cfg as { valor?: { edital?: string; oferta?: string } } | null)?.valor ?? {});
   const editaisPublicados = (edsPub ?? []) as { slug: string; nome: string; situacao: string }[];
   const arquivosPorProduto = new Map<string, { id: string; titulo: string }[]>();
@@ -82,6 +94,7 @@ export default async function Produtos() {
   const produtos = (data ?? []) as P[];
   const editais = (eds ?? []) as { id: string; nome: string }[];
   const cursos = produtos.filter((x) => x.tipo === 'curso' && !x.slug.startsWith('plano-')).map((x) => ({ id: x.id, nome: x.nome }));
+  const todos = produtos.filter((x) => !x.slug.startsWith('plano-')).map((x) => ({ id: x.id, nome: x.nome }));
   return (
     <>
       <Caminho passos={[PAINEL_PROFESSOR, { rotulo: 'Produtos e loja' }]} />
@@ -105,7 +118,8 @@ export default async function Produtos() {
             <label htmlFor="dst-oferta">Oferta do momento (botão Oferta, Garantir vaga e clique na faixa azul)</label>
             <select id="dst-oferta" name="oferta" defaultValue={destaque.oferta ?? ''}>
               <option value="">Automático (o curso marcado como destaque)</option>
-              <option value="/detran-ma">Página do Detran MA (todos os materiais)</option>
+              <option value="/detran-ma">Página do Detran MA (Assistente, Analista e combo)</option>
+              <option value="/detran-ma#combo">Página do Detran MA, direto no combo das 2 apostilas</option>
               <option value="/loja">Loja</option>
               {produtos.filter((x) => x.venda_aberta && !x.slug.startsWith('plano-')).map((x) => <option key={x.id} value={`/curso/${x.slug}`}>{x.nome}</option>)}
             </select>
@@ -114,15 +128,15 @@ export default async function Produtos() {
       </section>
       <section className={`cartao ${styles.bloco}`} style={{ borderColor: 'var(--azul)' }} aria-labelledby="novo">
         <h2 id="novo" className="display">Novo produto</h2>
-        <Form editais={editais} cursos={cursos} />
+        <Form editais={editais} cursos={cursos} todos={todos} />
       </section>
       {produtos.map((p) => (
         <details key={p.id} className={`cartao ${styles.bloco}`}>
           <summary style={{ cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className={`${styles.chip} ${p.venda_aberta ? styles.chipOk : styles.chipNeutro}`}>{p.venda_aberta ? 'À venda' : 'Fechado'}</span>
-            <b>{p.nome}</b><span className="suave">· {TIPOS[p.tipo]?.split(' (')[0] ?? p.tipo}{p.preco ? ` · ${p.preco}` : ''}{p.destaque ? ' · destaque' : ''}{arquivosPorProduto.get(p.id)?.length ? ` · ${arquivosPorProduto.get(p.id)!.length} PDFs` : ''}</span>
+            <b>{p.nome}</b><span className="suave">· {itensDoCombo.has(p.id) ? `Combo de ${itensDoCombo.get(p.id)!.length} produtos` : TIPOS[p.tipo]?.split(' (')[0] ?? p.tipo}{p.preco ? ` · ${p.preco}` : ''}{p.destaque ? ' · destaque' : ''}{arquivosPorProduto.get(p.id)?.length ? ` · ${arquivosPorProduto.get(p.id)!.length} PDFs` : ''}</span>
           </summary>
-          <div style={{ paddingTop: 12 }}><Form p={p} editais={editais} pdf={pdfs.get(p.id) ?? null} cursos={cursos} /></div>
+          <div style={{ paddingTop: 12 }}><Form p={p} editais={editais} pdf={pdfs.get(p.id) ?? null} cursos={cursos} todos={todos} noCombo={itensDoCombo.get(p.id) ?? []} /></div>
           <ArquivosProduto produtoId={p.id} arquivos={arquivosPorProduto.get(p.id) ?? []} />
         </details>
       ))}

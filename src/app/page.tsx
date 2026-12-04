@@ -7,7 +7,7 @@ import { CartaoProduto } from '@/components/CartaoProduto';
 import { HeroOfertas, type SlideTopo } from '@/components/HeroOfertas';
 import { SlideOferta } from '@/components/SlideOferta';
 import { SlideApostilaDetran } from '@/components/SlideApostilaDetran';
-import { urlImagemProduto } from '@/lib/loja';
+import { urlImagemProduto, ehDoDetranMa, PAGINA_DO_EDITAL } from '@/lib/loja';
 import type { Produto as ProdutoLoja } from '@/lib/loja';
 import { createClient } from '@/lib/supabase/server';
 import { PLANOS, totalPlano } from '@/lib/planos';
@@ -69,14 +69,22 @@ export default async function Vitrine() {
   const cursoAberto = produtos.find((p) => p.tipo === 'curso' && p.venda_aberta && p.checkout_url);
   const abertos = editais.filter((e) => e.situacao === 'aberto');
   // Topo: a oferta principal (PM PE, ou o curso em destaque) e as próximas, ainda "em breve"
-  const cursos = loja.filter((p) => p.tipo === 'curso' && p.slug !== 'apostila-bizurada-detran-ma');
+  const cursos = loja.filter((p) => p.tipo === 'curso' && !ehDoDetranMa(p.slug));
   const principal = cursos.find((p) => /pm\s?-?pe|pmpe|pernambuco/i.test(p.nome + ' ' + p.slug)) ?? cursos.find((p) => p.destaque) ?? cursos[0];
   const foto = EXPERT.fotoCorpo ?? EXPERT.fotoRosto;
   const detran = loja.find((p) => p.slug === 'apostila-bizurada-detran-ma');
+  const comboDetran = loja.find((p) => p.slug === 'combo-apostilas-detran-ma');
   const slides: SlideTopo[] = [
     // 0) a oferta do momento: Apostila Bizurada do Detran MA, em primeiro (aparece quando o produto estiver marcado "À venda" no painel)
     ...(detran ? [{ id: 'detran-ma', rotulo: 'Apostila Detran MA', conteudo: (
       <SlideApostilaDetran preco={detran.preco} beneficios={detran.beneficios ?? []} href="/detran-ma" />
+    ) }] : []),
+    // 0b) o combo das 2 apostilas do Detran MA (Assistente + Analista), quando estiver à venda
+    ...(comboDetran ? [{ id: 'combo-detran-ma', rotulo: 'Combo Detran MA', conteudo: (
+      <SlideApostilaDetran preco={comboDetran.preco} beneficios={(comboDetran.beneficios ?? []).slice(0, 4)} href="/detran-ma#combo"
+        selo="Combo" cargo="Assistente + Analista de Trânsito · Detran MA" titulo={['2 Apostilas', 'Bizuradas']}
+        sub="As provas são no mesmo dia, de manhã e à tarde. Leve as duas apostilas e concorra aos dois cargos pagando menos."
+        imagem="/img/detran-ma/capa-combo.webp" alt="Capa do Combo Detran MA: Apostila Bizurada de Assistente e de Analista de Trânsito" botao="Quero o combo" />
     ) }] : []),
     // 1) a principal: a apresentação do expert, como sempre foi
     { id: 'expert', rotulo: 'Plano de 1 ano', conteudo: (
@@ -104,7 +112,7 @@ export default async function Vitrine() {
         preco={principal.gratuito ? 'GRÁTIS' : principal.preco} beneficios={principal.beneficios ?? []} href={`/curso/${principal.slug}`}
         botao={principal.gratuito ? 'Quero acessar' : 'Garantir minha vaga'} imagem={urlImagemProduto(principal.imagem_path)} />
     ) : <SlideOferta selo="Oferta principal" titulo="Reta Final PM PE" preco={null} beneficios={[]} href="/loja" botao="Ver a loja" imagem={null} /> },
-    ...[1, 2, 3].slice(detran ? 1 : 0).map((k) => ({ id: `breve-${k}`, rotulo: 'Em breve', conteudo: <SlideOferta selo="Em breve" titulo="Nova oferta chegando" preco={null} beneficios={[]} href={null} botao="Em breve" imagem={null} emBreve /> })),
+    ...[1, 2, 3].slice((detran ? 1 : 0) + (comboDetran ? 1 : 0)).map((k) => ({ id: `breve-${k}`, rotulo: 'Em breve', conteudo: <SlideOferta selo="Em breve" titulo="Nova oferta chegando" preco={null} beneficios={[]} href={null} botao="Em breve" imagem={null} emBreve /> })),
   ];
   const ctaHref = cursoAberto?.checkout_url ?? '/planos';
 
@@ -257,7 +265,7 @@ export default async function Vitrine() {
                   const rf = produtos.find((p) => p.destaque && p.venda_aberta && (p.checkout_url || p.gratuito) && p.edital_id === e.id);
                   // sem Reta Final em destaque: o material à venda desse edital (ex.: Apostila Bizurada do Detran MA), com a página de venda
                   const material = rf ? null : produtos.find((p) => p.venda_aberta && p.tipo === 'curso' && p.edital_id === e.id) ?? produtos.find((p) => p.venda_aberta && p.edital_id === e.id);
-                  const paginaMaterial = e.slug === 'detran-ma-assistente-transito' ? '/detran-ma' : material ? `/curso/${material.slug}` : null;
+                  const paginaMaterial = PAGINA_DO_EDITAL[e.slug] ?? (material ? `/curso/${material.slug}` : null);
                   return (
                     <article key={e.id} className={`cartao ${styles.edital}`}>
                       <div className="linha-flex" style={{ justifyContent: 'space-between', gap: 8 }}>

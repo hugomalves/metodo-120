@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Marca } from '@/components/Marca';
 import { createClient } from '@/lib/supabase/server';
 import { REDES } from '@/lib/marca';
+import { PAGINA_DO_EDITAL } from '@/lib/loja';
 
 type Edital = { id: string; slug: string; nome: string; situacao: string; data_prova: string | null };
 type Destaque = { edital?: string; oferta?: string };
@@ -52,7 +53,7 @@ export async function Cabecalho() {
         <summary>Editais</summary>
         <div className="cab-drop-lista">
           {editais.map((e) => (
-            <Link key={e.id} href={e.slug === 'detran-ma-assistente-transito' ? '/detran-ma' : '/#editais'}>{e.nome}<small>{e.situacao === 'aberto' ? 'Edital aberto' : e.situacao === 'previsto' ? 'Previsto' : 'Encerrado'}</small></Link>
+            <Link key={e.id} href={PAGINA_DO_EDITAL[e.slug] ?? '/#editais'}>{e.nome}<small>{e.situacao === 'aberto' ? 'Edital aberto' : e.situacao === 'previsto' ? 'Previsto' : 'Encerrado'}</small></Link>
           ))}
           <Link href="/#editais" className="cab-drop-todos">Ver todos os editais</Link>
         </div>

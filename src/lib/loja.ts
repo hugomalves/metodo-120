@@ -25,7 +25,17 @@ export const CAPAS_DO_SITE: Record<string, string> = {
   'simulados-detran-ma': '/img/detran-ma/capa-simulados.webp',
   'caderno-500-questoes-detran-ma': '/img/detran-ma/capa-caderno.webp',
   'historia-maranhao-detran-ma': '/img/detran-ma/capa-historia.webp',
+  'apostila-bizurada-detran-ma-analista': '/img/detran-ma/capa-apostila-analista.webp',
+  'combo-apostilas-detran-ma': '/img/detran-ma/capa-combo.webp',
 };
+
+// Concursos com página própria (todos os materiais juntos). Os dois cargos do Detran MA ficam na mesma página.
+export const PAGINA_DO_EDITAL: Record<string, string> = {
+  'detran-ma-assistente-transito': '/detran-ma',
+  'detran-ma-analista-transito': '/detran-ma',
+};
+// produtos do Detran MA (apostilas, simulados, caderno, história e combos): o endereço de todos tem "detran-ma"
+export const ehDoDetranMa = (slug: string) => slug.includes('detran-ma');
 export const imagemDoProduto = (p: { slug: string; imagem_path?: string | null }) => urlImagemProduto(p.imagem_path) ?? CAPAS_DO_SITE[p.slug] ?? null;
 
 export async function carregarLoja(supabase: SupabaseClient, alunoId: string) {

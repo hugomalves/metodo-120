@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Cabecalho } from '@/components/Cabecalho';
 import { CartaoProduto } from '@/components/CartaoProduto';
-import type { Produto } from '@/lib/loja';
+import { PAGINA_DO_EDITAL, type Produto } from '@/lib/loja';
 import styles from '../noticias/noticias.module.css';
 import m from './materiais.module.css';
 
@@ -15,25 +15,29 @@ type Bloco = { chave: string; nome: string; slug: string | null; materiais: M[];
 
 // nome curto da aba: "Detran MA · Assistente de Trânsito" -> "Detran MA"
 const abaCurta = (nome: string) => nome.split('·')[0].trim();
+// dois cargos do mesmo órgão: "Detran MA · Assistente" e "Detran MA · Analista"
+const abaComCargo = (nome: string) => { const [orgao, cargo] = nome.split('·').map((x) => x.trim()); return cargo ? `${orgao} · ${cargo.split(' ')[0]}` : orgao; };
 // página própria de um concurso, quando existe
-const PAGINA_DO_EDITAL: Record<string, string> = { 'detran-ma-assistente-transito': '/detran-ma' };
 
 // Materiais grátis, um concurso embaixo do outro: para cada concurso, primeiro os PDFs grátis e
 // logo abaixo os cursos e materiais à venda daquele concurso. A aba "Todos" mostra todos os concursos;
 // a aba de um concurso mostra só ele.
 export default async function Materiais({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const { aba } = await searchParams;
-  let todos: M[] = []; let logado = false; let editais: E[] = []; let produtos: Produto[] = []; let destaque = '';
+  let todos: M[] = []; let logado = false; let editais: E[] = []; let produtos: Produto[] = []; let destaque = ''; let extras: { produto_id: string; edital_id: string }[] = [];
   try {
     const supabase = await createClient();
-    const [{ data: { user } }, { data }, { data: eds }, { data: ps }, { data: cfg }] = await Promise.all([
+    const [{ data: { user } }, { data }, { data: eds }, { data: ps }, { data: cfg }, { data: pes }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('materiais_gratuitos').select('id, titulo, descricao, edital_id').eq('publicado', true).order('ordem').order('criado_em', { ascending: false }),
       supabase.from('editais').select('id, slug, nome').eq('publicado', true).order('nome'),
       supabase.from('produtos').select('id, slug, nome, tipo, descricao, preco, beneficios, edital_id, destaque, selo, ordem, checkout_url, venda_aberta, imagem_path, gratuito')
         .eq('venda_aberta', true).not('slug', 'like', 'plano-%').order('ordem').order('nome'),
       supabase.from('configuracoes').select('valor').eq('chave', 'vitrine_destaque').maybeSingle(),
+      // produtos ligados a mais de um edital (ex.: o combo das 2 apostilas do Detran MA aparece nos dois cargos)
+      supabase.from('produto_editais').select('produto_id, edital_id'),
     ]);
+    extras = (pes ?? []) as { produto_id: string; edital_id: string }[];
     logado = !!user; todos = (data ?? []) as M[]; editais = (eds ?? []) as E[]; produtos = (ps ?? []) as Produto[];
     destaque = String((cfg as { valor?: { edital?: string } } | null)?.valor?.edital ?? '');
   } catch { /* sem conexão */ }
@@ -41,9 +45,9 @@ export default async function Materiais({ searchParams }: { searchParams: Promis
   // o concurso em destaque (o da faixa azul) vem primeiro
   const ordenados = [...editais].sort((a, b) => Number(b.slug === destaque) - Number(a.slug === destaque));
   const blocos: Bloco[] = ordenados.map((e) => ({
-    chave: e.slug, nome: abaCurta(e.nome), slug: e.slug,
+    chave: e.slug, nome: editais.filter((x) => abaCurta(x.nome) === abaCurta(e.nome)).length > 1 ? abaComCargo(e.nome) : abaCurta(e.nome), slug: e.slug,
     materiais: todos.filter((x) => x.edital_id === e.id),
-    produtos: produtos.filter((p) => p.edital_id === e.id).sort((a, b) => Number(b.destaque) - Number(a.destaque) || a.ordem - b.ordem),
+    produtos: produtos.filter((p) => p.edital_id === e.id || extras.some((x) => x.produto_id === p.id && x.edital_id === e.id)).sort((a, b) => Number(b.destaque) - Number(a.destaque) || a.ordem - b.ordem),
   }));
   const semConcurso = todos.filter((x) => !x.edital_id || !editais.some((e) => e.id === x.edital_id));
   if (semConcurso.length) blocos.push({ chave: 'outros', nome: 'Outros materiais', slug: null, materiais: semConcurso, produtos: [] });

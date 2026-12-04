@@ -74,7 +74,30 @@
 .faq p { margin: 10px 0 0; color: #aab4c4; line-height: 1.55; }
 .aviso { margin: 28px 0 0; color: #6f7a8c; font-size: 13.5px; line-height: 1.5; max-width: 80ch; }
 
+/* combo das 2 apostilas */
+.combo { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 36px; align-items: center; padding: 28px; background: linear-gradient(135deg, #10233f 0%, #111827 70%); border: 2px solid #ffd400; }
+.comboCapa { display: block; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+.comboCapa img { display: block; width: 100%; height: auto; transition: transform 0.25s; }
+.comboCapa:hover img { transform: scale(1.02); }
+.comboTexto { display: flex; flex-direction: column; gap: 4px; }
+.comboTexto .h2 span { color: #ffd400; }
+.comboSelo { align-self: flex-start; padding: 5px 10px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; background: #e11d2e; color: #fff; }
+.comboLista { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: #c9d3e3; font-size: 16px; line-height: 1.4; }
+.comboLista li { display: flex; gap: 8px; }
+.comboLista li::before { content: '✓'; flex: none; color: #ffd400; font-weight: 800; }
+.comboCompra { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 18px 26px; align-items: flex-end; }
+.comboCompra .preco { font-size: 44px; }
+.preco s { color: #8fb5d3; }
+.economia { margin: 12px 0 0; color: #ffd400; font-weight: 700; font-size: 15px; }
+
+/* grupos por cargo */
+.grupo { margin-top: 34px; }
+.grupoTitulo { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-family: var(--font-titulo); font-weight: 800; font-size: 24px; text-transform: uppercase; color: #fff; }
+.grupoTitulo small { font-family: var(--font-mono); font-weight: 400; font-size: 12px; letter-spacing: 0.1em; color: #8fb5d3; }
+.grupo .grade { margin-top: 16px; }
+
 @media (max-width: 1050px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .combo { grid-template-columns: minmax(0, 1fr); padding: 20px; } .comboCapa { max-width: 420px; } }
 @media (max-width: 820px) {
   .topoDentro { grid-template-columns: minmax(0, 1fr); padding: 40px 0 44px; }
   .marca { justify-self: start; align-items: flex-start; }

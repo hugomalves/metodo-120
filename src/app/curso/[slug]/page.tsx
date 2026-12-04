@@ -34,6 +34,16 @@ const POR_SLUG: Record<string, { hero?: string; faixa?: string; chamada?: string
     chamada: 'Sua vaga no Detran MA começa aqui.',
     texto: 'Apostila esquematizada e grifada, edital verticalizado e questões da FCC ou autorais no padrão da banca, com QR Code para as listas na plataforma.',
   },
+  'apostila-bizurada-detran-ma-analista': {
+    hero: '/img/detran-ma/predio.webp', faixa: '/img/detran-ma/fachada.webp',
+    chamada: 'Sua vaga de Analista no Detran MA começa aqui.',
+    texto: 'Apostila esquematizada e grifada para o cargo de nível superior, com a legislação de trânsito destacada e questões no padrão da FCC.',
+  },
+  'combo-apostilas-detran-ma': {
+    hero: '/img/detran-ma/predio.webp', faixa: '/img/detran-ma/fachada.webp',
+    chamada: 'Duas provas no mesmo dia. Duas apostilas num preço só.',
+    texto: 'Assistente de Trânsito de manhã e Analista de Trânsito à tarde: leve as duas Apostilas Bizuradas e estude para os dois cargos.',
+  },
 };
 const TEXTO_APOSTILA = { chamada: 'Gabarite a prova da PMPE aqui.', texto: '366 páginas em 30 dias, cerca de 12 por dia, e 500 questões no estilo da AOCP. Comece hoje e feche o edital antes da prova.' };
 
