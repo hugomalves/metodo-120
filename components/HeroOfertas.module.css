@@ -1,0 +1,20 @@
+/* faixa de ponta a ponta da tela; o slide do meio tem a largura do site, os vizinhos aparecem nos espaços dos lados */
+.palco { width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding-bottom: clamp(24px, 4vw, 44px); }
+.pista { --gap: 40px; max-width: 1240px; margin: 0 auto; padding-left: max(16px, 4vw); padding-right: max(16px, 4vw); display: grid; }
+@media (min-width: 1200px) { .pista { padding-left: 48px; padding-right: 48px; } }
+.slide { grid-area: 1 / 1; min-width: 0; transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.8s ease; will-change: transform, opacity; }
+.slide[data-pos='0'] { transform: none; opacity: 1; z-index: 2; }
+.slide[data-pos='-1'] { transform: translateX(calc(-100% - var(--gap))); opacity: 0.32; cursor: pointer; z-index: 1; }
+.slide[data-pos='1'] { transform: translateX(calc(100% + var(--gap))); opacity: 0.32; cursor: pointer; z-index: 1; }
+.slide[data-pos='2'] { transform: translateX(calc(200% + var(--gap) * 2)); opacity: 0; pointer-events: none; }
+.slide[data-pos='-2'] { transform: translateX(calc(-200% - var(--gap) * 2)); opacity: 0; pointer-events: none; }
+.slide[data-pos='-1'] *, .slide[data-pos='1'] * { pointer-events: none; }
+.controles { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; position: relative; z-index: 3; }
+.controles > button { background: rgba(10, 11, 14, 0.7); color: #fff; border: 1px solid #2a2f38; width: 40px; height: 40px; font-size: 16px; cursor: pointer; }
+.controles > button:hover { border-color: #2F6BFF; }
+.controles .pausa { width: auto; padding: 0 14px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #aab1be; }
+.pontos { display: flex; gap: 8px; }
+.pontos button { width: 26px; height: 4px; padding: 0; border: 0; background: #2a2f38; cursor: pointer; }
+.pontos button[data-on] { background: #2F6BFF; }
+@media (max-width: 700px) { .pista { --gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
